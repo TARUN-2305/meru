@@ -1,0 +1,16 @@
+/* Self-hosted faces (OFL-1.1), latin + latin-ext + devanagari subsets only. Each subset carries a unicode-range,
+   so the browser downloads only what a page uses. */
+
+@import "@fontsource/tiro-devanagari-sanskrit/latin-400.css";
+@import "@fontsource/tiro-devanagari-sanskrit/latin-ext-400.css";
+@import "@fontsource/tiro-devanagari-sanskrit/devanagari-400.css";
+@import "@fontsource/tiro-devanagari-sanskrit/latin-400-italic.css";
+@import "@fontsource/tiro-devanagari-sanskrit/latin-ext-400-italic.css";
+@import "@fontsource/tiro-devanagari-sanskrit/devanagari-400-italic.css";
+
+@import "@fontsource/noto-sans/latin-400.css";
+@import "@fontsource/noto-sans/latin-ext-400.css";
+@import "@fontsource/noto-sans/devanagari-400.css";
+@import "@fontsource/noto-sans/latin-600.css";
+@import "@fontsource/noto-sans/latin-ext-600.css";
+@import "@fontsource/noto-sans/devanagari-600.css";

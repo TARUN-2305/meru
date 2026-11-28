@@ -1,0 +1,98 @@
+.leaf-figure {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+/* The frame scrolls; the leaf keeps its size. Padding leaves room for the leaf's shadow. */
+.leaf-frame {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--space-2) var(--space-2) var(--space-6);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tala-edge) transparent;
+}
+
+.leaf {
+  --leaf-end: 2.6em; /* end margin; the string hole sits in its middle */
+  position: relative;
+  width: max-content;
+  min-width: min(36rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.7em var(--leaf-end);
+  /* Half-ellipse ends stay leaf-like at any height. */
+  border-radius: var(--leaf-end) / 50%;
+  border: 1px solid var(--tala-edge);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--kajal) 3.5%, transparent) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      179.4deg,
+      color-mix(in srgb, var(--kajal) 2.5%, transparent) 0 1px,
+      transparent 1px 23px
+    ),
+    repeating-linear-gradient(
+      180.3deg,
+      color-mix(in srgb, var(--tala-edge) 4%, transparent) 0 2px,
+      transparent 2px 41px
+    ),
+    var(--tala);
+  box-shadow: var(--leaf-shadow);
+  color: var(--kajal);
+  font-family: var(--font-verse);
+  font-size: var(--verse-size, 30px);
+  line-height: 1.9;
+  text-shadow: var(--incised);
+}
+
+.leaf::selection,
+.leaf *::selection {
+  background: color-mix(in srgb, var(--haritala) 55%, var(--tala));
+  color: var(--kajal);
+}
+
+.leaf__hole {
+  position: absolute;
+  top: 50%;
+  width: 0.42em;
+  height: 0.42em;
+  max-width: 16px;
+  max-height: 16px;
+  border-radius: 50%;
+  background: var(--nila);
+  border: 2px solid var(--tala-edge);
+  transform: translate(-50%, -50%);
+}
+
+.leaf__hole--start {
+  left: calc(var(--leaf-end) / 2);
+}
+
+.leaf__hole--end {
+  left: calc(100% - var(--leaf-end) / 2);
+}
+
+.leaf-caption {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+  text-align: center;
+}
+
+/* Phones: a pāda of up to 8 syllables arrives whole at 360 px; the verse never drops below 20 px
+   (HANDOFF §5.7 asks for at least 18). Longer metres scroll inside the frame. */
+@media (max-width: 30rem) {
+  .leaf {
+    --leaf-end: 1.25em;
+    min-width: 0;
+    font-size: max(20px, calc(var(--verse-size, 30px) * 0.7));
+  }
+
+  .leaf-frame {
+    padding-inline: 0;
+  }
+}

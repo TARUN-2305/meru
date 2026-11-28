@@ -1,4 +1,4 @@
-/* Structural base only. S2 adds tokens.css (HANDOFF §5.2), fonts.css (§5.3) and the real styling. */
+/* Base styles. Every value comes from tokens.css. */
 
 *,
 *::before,
@@ -6,21 +6,99 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: dark;
+  background: var(--nila);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  font-size: 16px;
+  min-height: 100dvh;
+  background: var(--nila);
+  color: var(--patra);
+  font-family: var(--font-ui);
+  font-size: var(--text-16);
   line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--haritala);
+  scrollbar-color: var(--tala-edge) var(--nila);
 }
+
+::selection {
+  background: color-mix(in srgb, var(--haritala) 45%, transparent);
+  color: var(--patra);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-verse);
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(var(--text-36), 4.5vw, var(--text-48));
+  max-width: 24ch;
+}
+
+h2 {
+  font-size: var(--text-24);
+}
+
+p {
+  margin: 0;
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--haritala);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shell */
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  left: var(--gutter);
+  top: -100px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--nila-raised);
+  color: var(--patra);
+  z-index: 10;
 }
 
 .skip-link:focus {
-  left: 1rem;
-  top: 1rem;
+  top: var(--space-2);
 }
 
 .site-header {
@@ -28,32 +106,68 @@ body {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+  gap: var(--space-2) var(--space-8);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-4);
+}
+
+.wordmark {
+  font-family: var(--font-verse);
+  font-size: var(--text-24);
+  line-height: 1;
+  text-decoration: none;
 }
 
 .site-header ul {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.site-header [aria-current="page"] {
-  text-decoration-thickness: 2px;
-}
-
-.wordmark {
-  font-size: 1.3rem;
+.site-header nav a {
+  color: var(--patra-muted);
   text-decoration: none;
 }
 
-main {
-  padding: 1rem 1.5rem 3rem;
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] {
+  color: var(--patra);
 }
 
-/* main is focused by script after navigation; it is not interactive, so no focus ring. */
+.site-header nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--patra);
+}
+
+main {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-24);
+}
+
+/* main is focused by script after navigation; it is not interactive, so no ring. */
 main:focus {
   outline: none;
+}
+
+.screen {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.screen-lead {
+  color: var(--patra-muted);
+  font-size: var(--text-18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }

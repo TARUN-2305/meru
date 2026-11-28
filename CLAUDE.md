@@ -30,6 +30,10 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
 
   A differential run on 5,000 random pādas matched the reference everywhere else. `feedback.ts` takes a level
   (`binary`, `pattern`, `full`), which gives the study's conditions F1–F3.
+- Design system: tokens, fonts and base styles in `src/design/`; `DESIGN.md` explains them and `PRODUCT.md` holds
+  product truth (Impeccable reads both). `Leaf` is the palm leaf; `MetreTrack` is one pāda, a one-row ARIA grid with
+  roving focus (one tab stop, arrows between syllables). Layout helpers live in `src/components/verse.ts`. The
+  dev-only `/glyphs` page checks every face for font fallback and shows leaf specimens.
 - `src/data/index.ts` gives typed `METRES`, `VERSES` and `metreById`. Syllable indices are 0-based in data and 1-based
   in any text shown to people or the LLM.
 - `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error). It calls an

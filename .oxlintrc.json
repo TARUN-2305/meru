@@ -6,6 +6,7 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "vitest/valid-expect": ["warn", { "maxArgs": 2 }]
+    "vitest/valid-expect": ["warn", { "maxArgs": 2 }],
+    "jsx-a11y/prefer-tag-over-role": "off"
   }
 }

@@ -1,0 +1,52 @@
+/* Two pādas (a half-verse) per line, as a scribe would write them; one per line on narrow screens. */
+.verse {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 1.6em;
+  row-gap: 0.15em;
+}
+
+@media (max-width: 56rem) {
+  .verse {
+    grid-template-columns: max-content;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-8);
+  margin: 0;
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.legend div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.legend dt {
+  color: var(--patra);
+  font-size: var(--text-18);
+  min-width: 1.25em;
+  text-align: center;
+}
+
+.legend dd {
+  margin: 0;
+}
+
+.legend strong {
+  color: var(--patra);
+  font-weight: 600;
+}
+
+.legend__dash {
+  display: inline-block;
+  width: 1.1em;
+  border-top: 2px dashed var(--patra-muted);
+  vertical-align: middle;
+}

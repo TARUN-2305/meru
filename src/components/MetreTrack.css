@@ -1,0 +1,129 @@
+.track {
+  min-width: 0;
+}
+
+.track__grid {
+  min-width: 0;
+}
+
+.track__syllables {
+  display: flex;
+  align-items: end;
+  gap: 0 0.28em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.syl {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0 0.06em;
+  border-radius: 0.18em;
+  cursor: default;
+}
+
+.syl[data-yati] {
+  margin-inline-end: 0.6em;
+}
+
+/* Pāda end: a thin barline after the last syllable. */
+.syl[data-pada-end]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.35em;
+  right: -0.2em;
+  width: 1px;
+  background: color-mix(in srgb, var(--kajal) 35%, transparent);
+}
+
+.syl__text {
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Vermilion stroke under a syllable whose weight is wrong. */
+.syl[data-mismatch] .syl__text {
+  text-decoration: underline;
+  text-decoration-color: var(--hingula);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+/* Focus on the leaf: yellow alone is 1.3:1 on tala, so lampblack carries the ring. */
+.syl:focus-visible {
+  outline: 2px solid var(--kajal);
+  outline-offset: 0.08em;
+  background: color-mix(in srgb, var(--haritala) 60%, var(--tala));
+}
+
+/* Weight marks: glyph on a duration bar, laghu half the width of guru. */
+.mark {
+  display: grid;
+  justify-items: center;
+  gap: 0.04em;
+  font-size: 0.62em;
+  line-height: 1.15;
+}
+
+.mark__glyph {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  border: 0.09em solid transparent;
+}
+
+.mark__bar {
+  height: 0.12em;
+  width: 1.1em;
+  border-radius: 0.06em;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.mark[data-slot="L"] .mark__bar {
+  width: 0.55em;
+}
+
+.mark[data-slot="?"] .mark__bar {
+  width: 0.55em;
+  opacity: 0.25;
+}
+
+.mark--required {
+  color: var(--laksha);
+}
+
+.mark--found {
+  color: var(--kajal);
+}
+
+.track--compare .mark--found {
+  margin-top: 0.1em;
+}
+
+.syl[data-mismatch] .mark--found .mark__glyph {
+  border-color: var(--hingula);
+}
+
+/* Pāda end: dashed bar, because the rule, not the syllable, makes it guru. */
+.syl[data-pada-end] .mark--found .mark__bar {
+  height: 0;
+  background: none;
+  border-top: 0.12em dashed currentColor;
+}
+
+@media (max-width: 30rem) {
+  .track__syllables {
+    gap: 0 0.2em;
+  }
+}
+
+.track__required-strip {
+  display: flex;
+  gap: 0.15em;
+  margin-bottom: 0.2em;
+}

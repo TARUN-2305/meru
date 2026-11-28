@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { HEAR_TITLE } from "./screens/Hear";
 
 function heading(): string {
   return screen.getByRole("heading", { level: 1 }).textContent ?? "";
@@ -36,7 +37,7 @@ describe("App shell", () => {
 
   it("starts on Hear and marks it as the current page", () => {
     render(<App />);
-    expect(heading()).toBe("Hear");
+    expect(heading()).toBe(HEAR_TITLE);
     expect(
       screen.getByRole("link", { name: "Hear" }).getAttribute("aria-current"),
     ).toBe("page");
@@ -60,7 +61,7 @@ describe("App shell", () => {
       window.history.replaceState(null, "", "/");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(heading()).toBe("Hear");
+    expect(heading()).toBe(HEAR_TITLE);
   });
 
   it("reaches the Meru triangle from Count", () => {
