@@ -108,7 +108,7 @@ One Claude Code session per row. Start each with `/clear` and name the sections 
 | # | Task | Read | Done when |
 | --- | --- | --- | --- |
 | S0 ✓ | Scaffold Vite + React 19 + TS 7, Vitest, oxlint, Prettier, routes for the five screens, `/glyphs` | HANDOFF §3 · PLAN §1 | `npm test` and `npm run build` pass on the empty app. Done 28 Nov 2026 |
-| S1 | Prosody core, tests first | HANDOFF §4 | Every vector in `test-vectors.json` passes; all 8 verses scan to their stored patterns |
+| S1 ✓ | Prosody core, tests first | HANDOFF §4 | Every vector in `test-vectors.json` passes; all 8 verses scan to their stored patterns. Done 28 Nov 2026, with F1–F3 feedback levels |
 | S2 | `PRODUCT.md`, `DESIGN.md`, tokens, fonts, `Leaf`, `MetreTrack`, `/glyphs` | HANDOFF §5 · PLAN §3–4 | No glyph fallback; leaf readable at 360 px; `/impeccable critique` has no high-severity issues |
 | S3 | Hear: rhythm engine, tap capture, **Incision** | HANDOFF §5.5, §6.1 · PLAN §3 | Gītā 1.1 plays and incises; tap scoring works; reduced motion shows the end state |
 | S4 | Agent reducer; feedback builder with **F1/F2/F3 levels** (needed by the study); mock provider; Compose with pothi and duel on a synthetic trace | HANDOFF §6.4, §7.1–7.4 | Reducer tests cover fit, misfit, max rounds, bad JSON and timeout; the pothi flips with ←/→ |

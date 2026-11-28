@@ -23,7 +23,15 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
 
 ## Architecture in brief
 - `src/prosody/` is the core: tokenize → syllabify → weigh → match → feedback, plus `pratyaya.ts` (prastāra, uddiṣṭa,
-  naṣṭa, meru, mātrā count). It is a TypeScript port of `docs/reference/prosody_ref.py`.
+  naṣṭa, meru, mātrā count); import it from `src/prosody/index.ts`. It is a TypeScript port of
+  `docs/reference/prosody_ref.py` with two deliberate differences; keep them:
+  - Digraphs and diphthongs never join across a space ("vāk hi" is k + h; "rāma iti" keeps a, i apart).
+  - After ṃ/ḥ the display text leaves the cluster to the next syllable ("taḥ pra").
+
+  A differential run on 5,000 random pādas matched the reference everywhere else. `feedback.ts` takes a level
+  (`binary`, `pattern`, `full`), which gives the study's conditions F1–F3.
+- `src/data/index.ts` gives typed `METRES`, `VERSES` and `metreById`. Syllable indices are 0-based in data and 1-based
+  in any text shown to people or the LLM.
 - `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error). It calls an
   `LLMProvider` (`mock` | `proxy` | `webllm`), runs the scan, and sends the feedback block (§4.4) back for misfit
   pādas only. Passing pādas are locked and sent as context.
