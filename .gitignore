@@ -1,0 +1,28 @@
+# Secrets: API keys live in .env (local only) and in Worker secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.wrangler/
+*.tsbuildinfo
+*.local
+
+# Local tooling and editors
+.claude/settings.local.json
+.vite/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# The original handoff pack (already extracted into this repo)
+meru-claude-code-handoff.zip

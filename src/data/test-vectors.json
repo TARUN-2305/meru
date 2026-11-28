@@ -1,0 +1,274 @@
+{
+ "prastara": {
+  "1": [
+   "G",
+   "L"
+  ],
+  "2": [
+   "GG",
+   "LG",
+   "GL",
+   "LL"
+  ],
+  "3": [
+   "GGG",
+   "LGG",
+   "GLG",
+   "LLG",
+   "GGL",
+   "LGL",
+   "GLL",
+   "LLL"
+  ],
+  "4": [
+   "GGGG",
+   "LGGG",
+   "GLGG",
+   "LLGG",
+   "GGLG",
+   "LGLG",
+   "GLLG",
+   "LLLG",
+   "GGGL",
+   "LGGL",
+   "GLGL",
+   "LLGL",
+   "GGLL",
+   "LGLL",
+   "GLLL",
+   "LLLL"
+  ]
+ },
+ "uddishta": [
+  {
+   "pattern": "G",
+   "row": 1,
+   "binaryLsbLeft": 0
+  },
+  {
+   "pattern": "L",
+   "row": 2,
+   "binaryLsbLeft": 1
+  },
+  {
+   "pattern": "LGL",
+   "row": 6,
+   "binaryLsbLeft": 5
+  },
+  {
+   "pattern": "GGGG",
+   "row": 1,
+   "binaryLsbLeft": 0
+  },
+  {
+   "pattern": "LLLL",
+   "row": 16,
+   "binaryLsbLeft": 15
+  },
+  {
+   "pattern": "GLGL",
+   "row": 11,
+   "binaryLsbLeft": 10
+  },
+  {
+   "pattern": "GGGGLLLLLGGLGGLGG",
+   "row": 18929,
+   "binaryLsbLeft": 18928
+  }
+ ],
+ "nashta": [
+  {
+   "n": 3,
+   "row": 6,
+   "pattern": "LGL"
+  },
+  {
+   "n": 4,
+   "row": 1,
+   "pattern": "GGGG"
+  },
+  {
+   "n": 4,
+   "row": 16,
+   "pattern": "LLLL"
+  },
+  {
+   "n": 4,
+   "row": 11,
+   "pattern": "GLGL"
+  },
+  {
+   "n": 17,
+   "row": 18929,
+   "pattern": "GGGGLLLLLGGLGGLGG"
+  }
+ ],
+ "meru": {
+  "0": [
+   1
+  ],
+  "1": [
+   1,
+   1
+  ],
+  "2": [
+   1,
+   2,
+   1
+  ],
+  "3": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "4": [
+   1,
+   4,
+   6,
+   4,
+   1
+  ],
+  "5": [
+   1,
+   5,
+   10,
+   10,
+   5,
+   1
+  ],
+  "6": [
+   1,
+   6,
+   15,
+   20,
+   15,
+   6,
+   1
+  ],
+  "7": [
+   1,
+   7,
+   21,
+   35,
+   35,
+   21,
+   7,
+   1
+  ],
+  "8": [
+   1,
+   8,
+   28,
+   56,
+   70,
+   56,
+   28,
+   8,
+   1
+  ]
+ },
+ "matraMeru": {
+  "1": {
+   "count": 1,
+   "patterns": [
+    "L"
+   ]
+  },
+  "2": {
+   "count": 2,
+   "patterns": [
+    "LL",
+    "G"
+   ]
+  },
+  "3": {
+   "count": 3,
+   "patterns": [
+    "LLL",
+    "LG",
+    "GL"
+   ]
+  },
+  "4": {
+   "count": 5,
+   "patterns": [
+    "LLLL",
+    "LLG",
+    "LGL",
+    "GLL",
+    "GG"
+   ]
+  },
+  "5": {
+   "count": 8,
+   "patterns": [
+    "LLLLL",
+    "LLLG",
+    "LLGL",
+    "LGLL",
+    "LGG",
+    "GLLL",
+    "GLG",
+    "GGL"
+   ]
+  },
+  "6": {
+   "count": 13,
+   "patterns": null
+  },
+  "7": {
+   "count": 21,
+   "patterns": null
+  },
+  "8": {
+   "count": 34,
+   "patterns": null
+  }
+ },
+ "scan": [
+  {
+   "input": "dharmakṣetre kurukṣetre",
+   "expected": "GGGGLGGG"
+  },
+  {
+   "input": "samavetā yuyutsavaḥ",
+   "expected": "LLGGLGLG"
+  },
+  {
+   "input": "māmakāḥ pāṇḍavāś caiva",
+   "expected": "GLGGLGGG"
+  },
+  {
+   "input": "kim akurvata sañjaya",
+   "expected": "LLGLLGLG"
+  },
+  {
+   "input": "kaścit kāntāvirahaguruṇā svādhikārāt pramattaḥ",
+   "expected": "GGGGLLLLLGGLGGLGG"
+  },
+  {
+   "input": "śāpenāstaṅgamitamahimā varṣabhogyeṇa bhartuḥ",
+   "expected": "GGGGLLLLLGGLGGLGG"
+  },
+  {
+   "input": "yakṣaś cakre janakatanayāsnānapuṇyodakeṣu",
+   "expected": "GGGGLLLLLGGLGGLGG"
+  },
+  {
+   "input": "snigdhacchāyātaruṣu vasatiṃ rāmagiryāśrameṣu",
+   "expected": "GGGGLLLLLGGLGGLGG"
+  },
+  {
+   "input": "rāmo rājamaṇiḥ sadā vijayate",
+   "expected": "GGGLLGLGLLLG"
+  }
+ ],
+ "rules": {
+  "laghuGuruSymbols": {
+   "L": "।",
+   "G": "ऽ"
+  },
+  "padaFinalIsGuru": true
+ }
+}

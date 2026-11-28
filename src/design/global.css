@@ -1,0 +1,59 @@
+/* Structural base only. S2 adds tokens.css (HANDOFF §5.2), fonts.css (§5.3) and the real styling. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+}
+
+.site-header ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header [aria-current="page"] {
+  text-decoration-thickness: 2px;
+}
+
+.wordmark {
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+main {
+  padding: 1rem 1.5rem 3rem;
+}
+
+/* main is focused by script after navigation; it is not interactive, so no focus ring. */
+main:focus {
+  outline: none;
+}

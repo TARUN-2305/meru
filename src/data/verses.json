@@ -1,0 +1,148 @@
+{
+ "verses": [
+  {
+   "id": "gita-1-1",
+   "metre": "anustubh",
+   "source": "Bhagavad Gītā 1.1 (public domain)",
+   "padas": [
+    "dharmakṣetre kurukṣetre",
+    "samavetā yuyutsavaḥ",
+    "māmakāḥ pāṇḍavāś caiva",
+    "kim akurvata sañjaya"
+   ],
+   "scan": [
+    "GGGGLGGG",
+    "LLGGLGLG",
+    "GLGGLGGG",
+    "LLGLLGLG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "meghaduta-1-1",
+   "metre": "mandakranta",
+   "source": "Kālidāsa, Meghadūta 1.1 (public domain)",
+   "padas": [
+    "kaścit kāntāvirahaguruṇā svādhikārāt pramattaḥ",
+    "śāpenāstaṅgamitamahimā varṣabhogyeṇa bhartuḥ",
+    "yakṣaś cakre janakatanayāsnānapuṇyodakeṣu",
+    "snigdhacchāyātaruṣu vasatiṃ rāmagiryāśrameṣu"
+   ],
+   "scan": [
+    "GGGGLLLLLGGLGGLGG",
+    "GGGGLLLLLGGLGGLGG",
+    "GGGGLLLLLGGLGGLGG",
+    "GGGGLLLLLGGLGGLGG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "salini-example",
+   "metre": "salini",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "mātā rāmo matpitā rāmacandraḥ",
+    "svāmī rāmo matsakhā rāmacandraḥ",
+    "sarvasvaṃ me rāmacandro dayālur",
+    "nānyaṃ jāne naiva jāne na jāne"
+   ],
+   "scan": [
+    "GGGGGLGGLGG",
+    "GGGGGLGGLGG",
+    "GGGGGLGGLGG",
+    "GGGGGLGGLGG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "indravajra-example",
+   "metre": "indravajra",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "lokābhirāmaṃ raṇaraṅgadhīraṃ",
+    "rājīvanetraṃ raghuvaṃśanātham",
+    "kāruṇyarūpaṃ karuṇākaraṃ taṃ",
+    "śrīrāmacandraṃ śaraṇaṃ prapadye"
+   ],
+   "scan": [
+    "GGLGGLLGLGG",
+    "GGLGGLLGLGG",
+    "GGLGGLLGLGG",
+    "GGLGGLLGLGG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "vasantatilaka-example",
+   "metre": "vasantatilaka",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "yo'ntaḥ praviśya mama vācamimāṃ prasuptāṃ",
+    "sañjīvayatyakhilaśaktidharaḥ svadhāmnā",
+    "anyāṃśca hastacaraṇaśravaṇatvagādīn",
+    "prāṇānnamo bhagavate puruṣāya tubhyam"
+   ],
+   "scan": [
+    "GGLGLLLGLLGLGG",
+    "GGLGLLLGLLGLGG",
+    "GGLGLLLGLLGLGG",
+    "GGLGLLLGLLGLGG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bhujangaprayata-example",
+   "metre": "bhujangaprayata",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "namaste sadā vatsale mātṛbhūme",
+    "tvayā hindubhūme sukhaṃ vardhito'ham",
+    "mahāmaṅgale puṇyabhūme tvadarthe",
+    "patatveṣa kāyo namaste namaste"
+   ],
+   "scan": [
+    "LGGLGGLGGLGG",
+    "LGGLGGLGGLGG",
+    "LGGLGGLGGLGG",
+    "LGGLGGLGGLGG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "pancacamara-example",
+   "metre": "pancacamara",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "jaṭāṭavīgalajjalapravāhapāvitasthale",
+    "gale'valambya lambitāṃ bhujaṅgatuṅgamālikām",
+    "ḍamaḍḍamaḍḍamaḍḍamanninādavaḍḍamarvayam",
+    "cakāra caṇḍatāṇḍavaṃ tanotu naḥ śivaḥ śivam"
+   ],
+   "scan": [
+    "LGLGLGLGLGLGLGLG",
+    "LGLGLGLGLGLGLGLG",
+    "LGLGLGLGLGLGLGLG",
+    "LGLGLGLGLGLGLGLG"
+   ],
+   "verified": true
+  },
+  {
+   "id": "sardulavikridita-example",
+   "metre": "sardulavikridita",
+   "source": "Traditional stotra verse, as used in chanda examples; re-verify before display",
+   "padas": [
+    "vidyā nāma narasya rūpamadhikaṃ pracchannaguptaṃ dhanam",
+    "vidyā bhogakarī yaśaḥ sukhakarī vidyā gurūṇāṃ guruḥ",
+    "vidyā bandhujano videśagamane vidyā parā devatā",
+    "vidyā rājasu pūjyate na hi dhanaṃ vidyāvihīnaḥ paśuḥ"
+   ],
+   "scan": [
+    "GGGLLGLGLLLGGGLGGLG",
+    "GGGLLGLGLLLGGGLGGLG",
+    "GGGLLGLGLLLGGGLGGLG",
+    "GGGLLGLGLLLGGGLGGLG"
+   ],
+   "verified": true
+  }
+ ]
+}

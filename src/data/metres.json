@@ -1,0 +1,401 @@
+{
+ "_source": "Patterns follow classical definitions (Vṛttaratnākara tradition); cross-checked against the chanda library data (Terdalkar, AGPL-3.0) without copying its files. Row numbers computed with Piṅgala's uddiṣṭa.",
+ "metres": [
+  {
+   "id": "anustubh",
+   "name": "Anuṣṭubh (śloka)",
+   "nameDeva": "अनुष्टुभ्",
+   "kind": "rule",
+   "syllables": 8,
+   "rule": {
+    "odd": "????LGG?",
+    "even": "????LGL?"
+   },
+   "note": "Pathyā form: in every pāda syllable 5 is laghu and 6 guru; syllable 7 is guru in pādas 1 and 3, laghu in pādas 2 and 4. '?' = free. Vipulā variants exist and are out of MVP scope."
+  },
+  {
+   "id": "salini",
+   "name": "śālinī",
+   "nameDeva": "शालिनी",
+   "kind": "fixed",
+   "syllables": 11,
+   "pattern": "GGGGGLGGLGG",
+   "ganas": [
+    "m",
+    "t",
+    "t",
+    "g",
+    "g"
+   ],
+   "yati": [
+    4,
+    7
+   ],
+   "matra": 20,
+   "prastaraRow": 289,
+   "prastaraSize": 2048
+  },
+  {
+   "id": "indravajra",
+   "name": "indravajrā",
+   "nameDeva": "इन्द्रवज्रा",
+   "kind": "fixed",
+   "syllables": 11,
+   "pattern": "GGLGGLLGLGG",
+   "ganas": [
+    "t",
+    "t",
+    "j",
+    "g",
+    "g"
+   ],
+   "yati": [
+    5,
+    6
+   ],
+   "matra": 18,
+   "prastaraRow": 357,
+   "prastaraSize": 2048
+  },
+  {
+   "id": "upendravajra",
+   "name": "upendravajrā",
+   "nameDeva": "उपेन्द्रवज्रा",
+   "kind": "fixed",
+   "syllables": 11,
+   "pattern": "LGLGGLLGLGG",
+   "ganas": [
+    "j",
+    "t",
+    "j",
+    "g",
+    "g"
+   ],
+   "yati": [
+    5,
+    6
+   ],
+   "matra": 17,
+   "prastaraRow": 358,
+   "prastaraSize": 2048
+  },
+  {
+   "id": "rathoddhata",
+   "name": "rathoddhatā",
+   "nameDeva": "रथोद्धता",
+   "kind": "fixed",
+   "syllables": 11,
+   "pattern": "GLGLLLGLGLG",
+   "ganas": [
+    "r",
+    "n",
+    "r",
+    "l",
+    "g"
+   ],
+   "yati": [
+    3,
+    8
+   ],
+   "matra": 16,
+   "prastaraRow": 699,
+   "prastaraSize": 2048
+  },
+  {
+   "id": "svagata",
+   "name": "svāgatā",
+   "nameDeva": "स्वागता",
+   "kind": "fixed",
+   "syllables": 11,
+   "pattern": "GLGLLLGLLGG",
+   "ganas": [
+    "r",
+    "n",
+    "bh",
+    "g",
+    "g"
+   ],
+   "yati": [
+    3,
+    8
+   ],
+   "matra": 16,
+   "prastaraRow": 443,
+   "prastaraSize": 2048
+  },
+  {
+   "id": "vamsastha",
+   "name": "vaṃśastha",
+   "nameDeva": "वंशस्थ",
+   "kind": "fixed",
+   "syllables": 12,
+   "pattern": "LGLGGLLGLGLG",
+   "ganas": [
+    "j",
+    "t",
+    "j",
+    "r"
+   ],
+   "yati": [
+    5,
+    7
+   ],
+   "matra": 18,
+   "prastaraRow": 1382,
+   "prastaraSize": 4096
+  },
+  {
+   "id": "drutavilambita",
+   "name": "drutavilambita",
+   "nameDeva": "द्रुतविलम्बित",
+   "kind": "fixed",
+   "syllables": 12,
+   "pattern": "LLLGLLGLLGLG",
+   "ganas": [
+    "n",
+    "bh",
+    "bh",
+    "r"
+   ],
+   "yati": [
+    4,
+    8
+   ],
+   "matra": 16,
+   "prastaraRow": 1464,
+   "prastaraSize": 4096
+  },
+  {
+   "id": "bhujangaprayata",
+   "name": "bhujaṅgaprayāta",
+   "nameDeva": "भुजङ्गप्रयात",
+   "kind": "fixed",
+   "syllables": 12,
+   "pattern": "LGGLGGLGGLGG",
+   "ganas": [
+    "y",
+    "y",
+    "y",
+    "y"
+   ],
+   "yati": [
+    6,
+    6
+   ],
+   "matra": 20,
+   "prastaraRow": 586,
+   "prastaraSize": 4096
+  },
+  {
+   "id": "totaka",
+   "name": "toṭaka",
+   "nameDeva": "तोटक",
+   "kind": "fixed",
+   "syllables": 12,
+   "pattern": "LLGLLGLLGLLG",
+   "ganas": [
+    "s",
+    "s",
+    "s",
+    "s"
+   ],
+   "yati": [
+    6,
+    6
+   ],
+   "matra": 16,
+   "prastaraRow": 1756,
+   "prastaraSize": 4096
+  },
+  {
+   "id": "vasantatilaka",
+   "name": "vasantatilakā",
+   "nameDeva": "वसन्ततिलका",
+   "kind": "fixed",
+   "syllables": 14,
+   "pattern": "GGLGLLLGLLGLGG",
+   "ganas": [
+    "t",
+    "bh",
+    "j",
+    "j",
+    "g",
+    "g"
+   ],
+   "yati": [
+    8,
+    6
+   ],
+   "matra": 21,
+   "prastaraRow": 2933,
+   "prastaraSize": 16384
+  },
+  {
+   "id": "malini",
+   "name": "mālinī",
+   "nameDeva": "मालिनी",
+   "kind": "fixed",
+   "syllables": 15,
+   "pattern": "LLLLLLGGGLGGLGG",
+   "ganas": [
+    "n",
+    "n",
+    "m",
+    "y",
+    "y"
+   ],
+   "yati": [
+    8,
+    7
+   ],
+   "matra": 22,
+   "prastaraRow": 4672,
+   "prastaraSize": 32768
+  },
+  {
+   "id": "pancacamara",
+   "name": "pañcacāmara",
+   "nameDeva": "पञ्चचामर",
+   "kind": "fixed",
+   "syllables": 16,
+   "pattern": "LGLGLGLGLGLGLGLG",
+   "ganas": [
+    "j",
+    "r",
+    "j",
+    "r",
+    "j",
+    "g"
+   ],
+   "yati": [
+    8,
+    8
+   ],
+   "matra": 24,
+   "prastaraRow": 21846,
+   "prastaraSize": 65536
+  },
+  {
+   "id": "mandakranta",
+   "name": "mandākrāntā",
+   "nameDeva": "मन्दाक्रान्ता",
+   "kind": "fixed",
+   "syllables": 17,
+   "pattern": "GGGGLLLLLGGLGGLGG",
+   "ganas": [
+    "m",
+    "bh",
+    "n",
+    "t",
+    "t",
+    "g",
+    "g"
+   ],
+   "yati": [
+    4,
+    6,
+    7
+   ],
+   "matra": 27,
+   "prastaraRow": 18929,
+   "prastaraSize": 131072
+  },
+  {
+   "id": "sikharini",
+   "name": "śikhariṇī",
+   "nameDeva": "शिखरिणी",
+   "kind": "fixed",
+   "syllables": 17,
+   "pattern": "LGGGGGLLLLLGGLLLG",
+   "ganas": [
+    "y",
+    "m",
+    "n",
+    "s",
+    "bh",
+    "l",
+    "g"
+   ],
+   "yati": [
+    6,
+    11
+   ],
+   "matra": 25,
+   "prastaraRow": 59330,
+   "prastaraSize": 131072
+  },
+  {
+   "id": "prthvi",
+   "name": "pṛthvī",
+   "nameDeva": "पृथ्वी",
+   "kind": "fixed",
+   "syllables": 17,
+   "pattern": "LGLLLGLGLLLGLGGLG",
+   "ganas": [
+    "j",
+    "s",
+    "j",
+    "s",
+    "y",
+    "l",
+    "g"
+   ],
+   "yati": [
+    8,
+    9
+   ],
+   "matra": 24,
+   "prastaraRow": 38750,
+   "prastaraSize": 131072
+  },
+  {
+   "id": "sardulavikridita",
+   "name": "śārdūlavikrīḍita",
+   "nameDeva": "शार्दूलविक्रीडित",
+   "kind": "fixed",
+   "syllables": 19,
+   "pattern": "GGGLLGLGLLLGGGLGGLG",
+   "ganas": [
+    "m",
+    "s",
+    "j",
+    "s",
+    "t",
+    "t",
+    "g"
+   ],
+   "yati": [
+    12,
+    7
+   ],
+   "matra": 30,
+   "prastaraRow": 149337,
+   "prastaraSize": 524288
+  },
+  {
+   "id": "sragdhara",
+   "name": "sragdharā",
+   "nameDeva": "स्रग्धरा",
+   "kind": "fixed",
+   "syllables": 21,
+   "pattern": "GGGGLGGLLLLLLGGLGGLGG",
+   "ganas": [
+    "m",
+    "r",
+    "bh",
+    "n",
+    "y",
+    "y",
+    "y"
+   ],
+   "yati": [
+    7,
+    7,
+    7
+   ],
+   "matra": 33,
+   "prastaraRow": 302993,
+   "prastaraSize": 2097152
+  }
+ ]
+}

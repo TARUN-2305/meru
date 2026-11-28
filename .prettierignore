@@ -1,0 +1,13 @@
+# Generated and verified data: never reformat (CLAUDE.md rule 2)
+src/data/
+
+# Handoff spec, plans and installed skills keep their own formatting
+docs/
+.claude/
+*.md
+
+# Build output and dependencies
+dist/
+coverage/
+node_modules/
+package-lock.json

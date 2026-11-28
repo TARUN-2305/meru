@@ -1,0 +1,59 @@
+{
+  "_note": "Every historical claim shown in the UI comes from this file. status: documented = stated in the cited text; commentator = a later commentator's reading; modern = a modern interpretation or equivalence. Do not add entries without a source.",
+  "claims": [
+    {
+      "id": "pingala-date",
+      "text": "Piṅgala's Chandaḥśāstra is the earliest surviving treatise on Sanskrit prosody. Its date is uncertain; scholars place it in the last centuries BCE.",
+      "status": "documented",
+      "sources": ["https://sanskrit.uohyd.ac.in/Algorithms_in_Ancient_India/Material/Pingala.pdf"]
+    },
+    {
+      "id": "pratyayas",
+      "text": "The tradition describes six procedures (pratyayas): prastāra (list every pattern), naṣṭa (find the pattern at a row), uddiṣṭa (find the row of a pattern), counting patterns with a given number of laghus, counting all patterns, and the space needed to write them. Piṅgala gives the rules; later prosodists named them.",
+      "status": "documented",
+      "sources": ["https://sanskrit.uohyd.ac.in/Algorithms_in_Ancient_India/Material/Pingala.pdf"]
+    },
+    {
+      "id": "binary-equivalence",
+      "text": "If guru = 0 and laghu = 1, and the least significant digit is on the left, a pattern's prastāra row equals its binary value plus one. This is a modern mathematical equivalence: Piṅgala described an enumeration procedure, not a binary number system.",
+      "status": "modern",
+      "sources": ["https://sanskrit.uohyd.ac.in/Algorithms_in_Ancient_India/Material/Pingala.pdf", "https://arxiv.org/pdf/math/0703658"]
+    },
+    {
+      "id": "meru-halayudha",
+      "text": "Halāyudha (c. 10th century CE), commenting on Piṅgala, read his final sūtra as an instruction to build the meru-prastāra, the triangle now called Pascal's triangle. This reading is disputed; Virahāṅka (c. 7th century) is the earliest surviving author to describe the construction explicitly.",
+      "status": "commentator",
+      "sources": ["https://sanskrit.uohyd.ac.in/Algorithms_in_Ancient_India/Material/Pingala.pdf"]
+    },
+    {
+      "id": "matra-fibonacci",
+      "text": "Counting rhythms by beats (laghu = 1, guru = 2) gives 1, 2, 3, 5, 8, 13, … The rule that each count is the sum of the previous two is stated by Virahāṅka (between the 6th and 8th centuries), Gopāla (before 1135) and Hemacandra (c. 1150), before Fibonacci's Liber Abaci (1202).",
+      "status": "documented",
+      "sources": ["https://courses.cs.cornell.edu/cs2110/2017fa/L25-Fibonacci/Singh-so-called-Fibs.pdf"]
+    },
+    {
+      "id": "pada-final",
+      "text": "A general rule of Piṅgala's Chandaḥśāstra treats the last syllable of a pāda as guru, though some metres end in a laghu.",
+      "status": "documented",
+      "sources": ["https://arxiv.org/pdf/2406.18276"]
+    },
+    {
+      "id": "llm-syllables",
+      "text": "Language models often struggle to count syllables, partly because their tokens do not line up with syllable boundaries.",
+      "status": "documented",
+      "sources": ["https://arxiv.org/html/2604.17105", "https://arxiv.org/pdf/2411.13100"]
+    },
+    {
+      "id": "chandomitra",
+      "text": "In the Chandomitra benchmark (English prose to Sanskrit anuṣṭubh), GPT-4o with one example produced fully metrical verse 31.24% of the time. Constrained decoding reached 99.86% but lost meaning; the authors conclude that hard constraints enforce form at the cost of fluency.",
+      "status": "documented",
+      "sources": ["https://arxiv.org/pdf/2506.00815"]
+    },
+    {
+      "id": "palm-leaf",
+      "text": "In South India, palm leaves were incised with a metal stylus and the letters were made visible by rubbing in lampblack mixed with oil.",
+      "status": "documented",
+      "sources": ["https://artsandculture.google.com/story/IAUBsKvHCIfh_g", "https://chinapreservationtutorial.library.cornell.edu/content/palm-leaf-manuscripts"]
+    }
+  ]
+}

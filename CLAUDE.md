@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# Meru: the poet and the prosodist
+
+An interactive web app for an Indian Knowledge Systems course (HS271TA, RV College of Engineering).
+An LLM drafts Sanskrit verse in a chosen metre. Piṅgala's prosody rules, implemented as a
+deterministic checker, scan every syllable and send precise corrections back until the verse fits.
+Around that loop, the site teaches Piṅgala's counting procedures: prastāra, uddiṣṭa, naṣṭa and meru.
+
+**Scope:** `..\CLAUDE.md` (in `Downloads`) is a separate brief for a documentary video. It does not apply in this
+folder. Here, this file and `docs/HANDOFF.md` take precedence: no Remotion, no video pipeline, no Nafay3D skills.
+
+## Spec map
+The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not read the whole file each session.
+§3 architecture and repo layout · §4 prosody engine · §5 design system (tokens, type, Leaf/MetreTrack/Pothi, motion) ·
+§6 screens · §7 agent loop, prompts, providers, Worker, traces · §8 exact accuracy wording · §10 risks.
+- `docs/PLAN.md` overrides HANDOFF where they differ: versions, models and providers (§1), API keys (§2), signature
+  animations (§3), design skills (§4), and the session table S0–S10 (§5), which replaces HANDOFF §9.
+- `docs/RESEARCH.md` is the study design behind `bench/`: conditions B0–F3, models, metres, metrics.
+- `START_HERE.md` has the pre-S5 setup.
+
+## Architecture in brief
+- `src/prosody/` is the core: tokenize → syllabify → weigh → match → feedback, plus `pratyaya.ts` (prastāra, uddiṣṭa,
+  naṣṭa, meru, mātrā count). It is a TypeScript port of `docs/reference/prosody_ref.py`.
+- `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error). It calls an
+  `LLMProvider` (`mock` | `proxy` | `webllm`), runs the scan, and sends the feedback block (§4.4) back for misfit
+  pādas only. Passing pādas are locked and sent as context.
+- `worker/` is a Cloudflare Worker: `POST /v1/generate` → Gemini, Groq or Sarvam through one OpenAI-compatible
+  adapter, with an allowlist of provider and model pairs. Keys exist only there, as secrets.
+- `bench/` is the experiment harness. It runs in Node, reads `.env`, reuses `src/prosody` and the agent reducer, and
+  writes append-only JSONL so runs can resume.
+- `public/traces/` holds recorded runs that the `mock` provider replays. It is the demo fallback when the network fails.
+- `src/data/*.json` is the source of truth for tests (`test-vectors.json`, `verses.json`), metre definitions
+  (`metres.json`) and every historical claim the UI shows (`evidence.json`).
+
+## Stack
+- Vite 8 + React 19 + TypeScript 7 (strict). Plain CSS with custom properties from `src/design/tokens.css`. No
+  Tailwind, no UI kit, no router library: `src/routes.ts` lists the routes and `src/router/` is a small History API router.
+- Motion: `motion` (Framer Motion) only for the scan sweep and leaf transitions.
+- Audio: Web Audio API directly.
+- Tests: Vitest 5. Tests run in Node by default; component tests begin with `// @vitest-environment jsdom`.
+- Lint: oxlint (`.oxlintrc.json`, with the React hooks and jsx-a11y rules). This replaces the handoff's ESLint: the
+  current Vite template ships oxlint. Format: Prettier defaults; `.prettierignore` keeps it off `src/data/`, `docs/`
+  and Markdown.
+- LLM: provider adapter in `src/agent/providers/`. Default provider in dev is `mock`.
+- Proxy: Cloudflare Worker in `worker/`. The API key lives only there, as a secret.
+
+## Commands
+- `npm run dev` (port 5173; `/glyphs` exists only here), `npm test`, `npm run build`
+- `npm run check` runs typecheck, lint, format check and tests; run it before calling a task done. `npm run format` fixes
+  formatting.
+- One test file: `npx vitest run src/prosody/match.test.ts`. One test by name: `npx vitest run -t "uddishta"`
+- Proxy: from `worker/`, run `npx wrangler dev`. Windows PowerShell 5.1 has no `&&`, so change directory first.
+- Env: `VITE_PROXY_URL` (frontend); `ALLOWED_ORIGIN` and model IDs (Worker). The user runs
+  `npx wrangler secret put <NAME>` themselves; never ask for or handle a key. Locally the Worker reads
+  `worker/.dev.vars`, and `bench/` runs with `node --env-file=.env`. Never give a key a `VITE_` prefix, because Vite
+  bundles those into the browser. Use `GROQ_API_KEY` only; never rotate `GROQ2`–`GROQ4` (see PLAN §2).
+- Experiments: `node --env-file=.env bench/run.ts --pilot` (exists after S5b).
+- When a test disagrees with the data, check the reference: `python -I -c "import sys; sys.path.insert(0, 'docs/reference'); import prosody_ref as p; print(p.scan('dharmakṣetre kurukṣetre'))"`
+
+## Rules
+1. `src/prosody/` is pure TypeScript: no React, no I/O. Every function there has tests driven by `src/data/test-vectors.json`.
+2. Never edit `src/data/*.json` by hand. They were generated and verified (see `docs/reference/prosody_ref.py`). If a test disagrees with the data, the code is wrong.
+3. Never put an API key in frontend code, `.env` files committed to git, or traces.
+4. Accuracy: never write that Piṅgala "invented binary". Use the evidence wording in HANDOFF §8. Every historical claim shown in the UI must come from `src/data/evidence.json`.
+5. The app checks metre only. Never label a generated verse as grammatical or correct Sanskrit. AI glosses are labelled "AI translation, not checked by a Sanskritist".
+6. Design: follow HANDOFF §5 tokens. No new colours, no all-caps labels, no card grids, no gradients, no drop shadows except the leaf's. The only exceptions are the four approved in PLAN §3: the lamplight pool, the aria-hidden Count canvas, the CSS 3D pothi flip, and one signature moment per screen.
+7. Respect `prefers-reduced-motion`: the scan sweep becomes instant, and audio never autoplays.
+8. Keep components small. Prefer editing a file to rewriting it. Show a diff summary at the end of each task.
+
+## Design skills (`.claude/skills/`)
+- `impeccable`: `/impeccable shape` before building a screen; `critique`, `audit` and `polish` after. HANDOFF §5 and
+  `DESIGN.md` are the brief and win over its defaults. Its helper binary has not been run yet: ask the user before the
+  first `scripts/impeccable` command, and use the skill's documented fallback if they decline.
+- `web-design-guidelines`: review checklist for accessibility and interaction at S8.
+- `animate` (Motion's AI Kit): correct `motion/react` usage and reduced-motion handling for the signature moments.
+
+## Glossary
+laghu (L, light syllable, 1 mātrā), guru (G, heavy, 2 mātrās), pāda (quarter-verse line), gaṇa (group of 3 syllables),
+yati (caesura), prastāra (ordered list of all L/G patterns), uddiṣṭa (pattern → row number), naṣṭa (row number → pattern),
+meru (triangle counting patterns), mātrā-meru (counting by beats), IAST (romanisation with diacritics).
