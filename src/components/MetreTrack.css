@@ -127,3 +127,72 @@
   gap: 0.15em;
   margin-bottom: 0.2em;
 }
+
+/* --- Signature moment states (S3) ------------------------------------------------------------- */
+
+.syl {
+  transition: background-color 140ms var(--ease-out);
+}
+
+.syl__text,
+.mark {
+  transition:
+    color 520ms var(--ease-out),
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+  transition-delay: var(--ink-delay, 0ms);
+}
+
+/* Incised but not yet blackened: the groove shows only as its highlight. */
+.syl[data-ink="groove"] .syl__text {
+  color: color-mix(in srgb, var(--kajal) 20%, transparent);
+}
+
+.syl[data-ink="groove"] .mark {
+  opacity: 0;
+  transform: scale(1.5);
+}
+
+/* Cut by the stylus: darker groove, and the weight glyph stamps in. */
+.syl[data-ink="cut"] .syl__text {
+  color: color-mix(in srgb, var(--kajal) 46%, transparent);
+}
+
+.syl[data-sounding] {
+  background: color-mix(in srgb, var(--haritala) 50%, transparent);
+}
+
+.tapmark {
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: 0.05em;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tapmark--hit {
+  stroke: var(--kajal);
+}
+
+.tapmark--miss {
+  stroke: var(--hingula);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syl,
+  .syl__text,
+  .mark {
+    transition: none;
+  }
+
+  .syl[data-ink] .syl__text {
+    color: inherit;
+  }
+
+  .syl[data-ink] .mark {
+    opacity: 1;
+    transform: none;
+  }
+}

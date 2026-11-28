@@ -72,6 +72,14 @@ departs from HANDOFF §5.7, which scrolled every leaf: reading the whole verse a
   columns (a ghost slot where a syllable is missing, a struck syllable where one is extra).
 - Layout works at 360 px; content is left-aligned and the leaf is centred as an object.
 
-## Motion (from S3)
-One signature moment per screen (PLAN §3), exponential ease-out from a visible default, and a reduced-motion version
-that shows the end state at once. Audio never autoplays.
+## Motion
+One signature moment per screen (PLAN §3), exponential ease-out, and a reduced-motion version that shows the end state
+at once. Audio never autoplays.
+
+**Hear: incision.** Each syllable has an ink state: `groove` (kajal 20 %, glyph hidden), `cut` (kajal 46 %, glyph
+stamps in from 1.5× scale), `inked` (full kajal). A drawn iron stylus (eḻuttāṇi, kajal shaft, Indian-yellow point)
+travels syllable by syllable, then a blurred kajal wash sweeps the leaf left to right while each syllable darkens with
+a delay proportional to its position. The lamplight pool glows behind the leaf only during the moment. On first load
+it runs silently at 45 ms a syllable; on Play it runs at reciting tempo (laghu 260 ms, guru 520 ms) on the audio
+clock, so sound and stylus stay in step. Reduced motion: no stylus, wash or lamplight, every syllable inked, and the
+Indian-yellow playhead alone marks the sounding syllable.

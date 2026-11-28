@@ -1,16 +1,234 @@
-/* Two pādas (a half-verse) per line, as a scribe would write them; one per line on narrow screens. */
+/* --- Verse layout: two short pādas (a half-verse) per line, as a scribe would write them. -------------------- */
+
 .verse {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
+  grid-template-columns: max-content;
   column-gap: 1.6em;
   row-gap: 0.15em;
 }
 
+.verse[data-per-line="2"] {
+  grid-template-columns: repeat(2, max-content);
+}
+
 @media (max-width: 56rem) {
-  .verse {
+  .verse[data-per-line="2"] {
     grid-template-columns: max-content;
   }
 }
+
+/* --- Stage: the approved lamplight pool behind the leaf, during signature moments only (PLAN §3). ---------- */
+
+.hear-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.lamplight {
+  position: absolute;
+  inset: -12% -6% 0;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--haritala) 20%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+}
+
+.hear-stage[data-moment="incise"] .lamplight,
+.hear-stage[data-moment="rub"] .lamplight {
+  opacity: 1;
+}
+
+/* --- The stylus: an iron eḻuttāṇi whose point sits on the syllable being cut. ------------------------------ */
+
+.stylus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 150ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+
+.leaf[data-moment="incise"] .stylus {
+  opacity: 1;
+}
+
+.stylus svg {
+  position: absolute;
+  left: -0.1em;
+  bottom: -0.04em;
+  width: 0.95em;
+  height: 2.85em;
+  overflow: visible;
+}
+
+.stylus__shaft {
+  stroke: var(--kajal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.stylus__knob {
+  fill: var(--tala);
+  stroke: var(--kajal);
+  stroke-width: 1.6;
+}
+
+.stylus__point {
+  fill: var(--haritala);
+  stroke: var(--kajal);
+  stroke-width: 0.8;
+}
+
+/* --- Lampblack rub: a soft dark wash sweeps the leaf while each syllable darkens in turn. ------------------ */
+
+.leaf__wash {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.rub-band {
+  position: absolute;
+  inset-block: -10%;
+  left: 0;
+  width: 22%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kajal) 16%, transparent);
+  filter: blur(14px);
+  opacity: 0;
+  transform: translateX(-110%);
+}
+
+.leaf[data-moment="rub"] .rub-band {
+  animation: rub 700ms var(--ease-out) forwards;
+}
+
+@keyframes rub {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(480%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamplight,
+  .stylus,
+  .rub-band {
+    display: none;
+  }
+}
+
+/* --- Controls ---------------------------------------------------------------------------------------------- */
+
+.hear-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.hear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* --- Tap along --------------------------------------------------------------------------------------------- */
+
+.tap-panel,
+.tap-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tap-panel__instruction {
+  font-size: var(--text-18);
+}
+
+.tap-pad {
+  display: grid;
+  place-items: center;
+  gap: var(--space-1);
+  width: min(100%, 22rem);
+  min-height: 7rem;
+  border: 1px solid color-mix(in srgb, var(--patra) 30%, transparent);
+  border-radius: 1.25rem;
+  background: var(--nila-raised);
+  color: var(--patra);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    border-color 120ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+
+.tap-pad:active {
+  border-color: var(--haritala);
+  background: color-mix(in srgb, var(--haritala) 14%, var(--nila-raised));
+}
+
+.tap-pad__label {
+  font-family: var(--font-verse);
+  font-size: var(--text-36);
+  line-height: 1;
+}
+
+.tap-pad__hint {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.tap-panel__progress,
+.tap-panel__listening {
+  color: var(--patra-muted);
+}
+
+.tap-panel__error {
+  color: var(--patra);
+  max-width: 34rem;
+}
+
+.tap-result__score {
+  font-family: var(--font-verse);
+  font-size: var(--text-24);
+}
+
+.rhythm-glyphs {
+  color: var(--patra);
+  letter-spacing: 0.08em;
+}
+
+/* --- Legend ------------------------------------------------------------------------------------------------ */
 
 .legend {
   display: flex;
@@ -49,4 +267,8 @@
   width: 1.1em;
   border-top: 2px dashed var(--patra-muted);
   vertical-align: middle;
+}
+
+.tap-result__score:focus {
+  outline: none;
 }

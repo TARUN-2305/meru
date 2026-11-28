@@ -11,6 +11,17 @@ interface MetreTrackProps {
   required?: string;
   /** Segment lengths between caesuras, as in metres.json. Shown as gaps, never enforced. */
   yati?: readonly number[];
+  /** Per-syllable display state for the signature moments (incision, playhead, tap results). */
+  states?: readonly (SyllableVisual | undefined)[];
+}
+
+export interface SyllableVisual {
+  /** groove: incised only; cut: incised by the stylus, glyph stamped; inked: rubbed with lampblack (default). */
+  ink?: "groove" | "cut" | "inked";
+  /** The syllable being sounded or tapped (Indian-yellow playhead). */
+  sounding?: boolean;
+  /** Result of the visitor's tap for this syllable. */
+  tap?: "hit" | "miss";
 }
 
 const GLYPH: Readonly<Record<Weight, string>> = { L: "।", G: "ऽ" };
@@ -26,6 +37,7 @@ export function MetreTrack({
   syllables,
   required,
   yati,
+  states,
 }: MetreTrackProps) {
   const [active, setActive] = useState(0);
   const cells = useRef<(HTMLDivElement | null)[]>([]);
@@ -86,6 +98,7 @@ export function MetreTrack({
           {syllables.map((syllable, i) => {
             const need = needAt(i);
             const mismatch = need !== undefined && need !== syllable.weight;
+            const state = states?.[i];
             return (
               <div
                 key={i}
@@ -98,8 +111,11 @@ export function MetreTrack({
                 data-mismatch={mismatch || undefined}
                 data-pada-end={syllable.padaFinal || undefined}
                 data-yati={breaks.has(i) || undefined}
+                data-ink={state?.ink}
+                data-sounding={state?.sounding || undefined}
+                data-tap={state?.tap}
                 tabIndex={i === active ? 0 : -1}
-                aria-label={describe(syllable, need, mismatch)}
+                aria-label={describe(syllable, need, mismatch, state?.tap)}
                 onFocus={() => setActive(i)}
               >
                 {aligned ? (
@@ -114,6 +130,7 @@ export function MetreTrack({
                 {comparing ? (
                   <Mark slot={syllable.weight} kind="found" />
                 ) : null}
+                {state?.tap ? <TapMark result={state.tap} /> : null}
               </div>
             );
           })}
@@ -132,10 +149,29 @@ function Mark({ slot, kind }: { slot: Slot; kind: "required" | "found" }) {
   );
 }
 
+/** Drawn tick or cross for a tap result (an authored icon, not a font glyph). */
+function TapMark({ result }: { result: "hit" | "miss" }) {
+  return (
+    <svg
+      className={`tapmark tapmark--${result}`}
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {result === "hit" ? (
+        <path d="M2.2 6.4 4.9 9 9.8 3" />
+      ) : (
+        <path d="M3 3l6 6M9 3 3 9" />
+      )}
+    </svg>
+  );
+}
+
 function describe(
   syllable: Syllable,
   need: Slot | undefined,
   mismatch: boolean,
+  tap?: "hit" | "miss",
 ): string {
   const parts = [
     `syllable ${syllable.index + 1}`,
@@ -144,6 +180,7 @@ function describe(
   ];
   if (mismatch && need && need !== "?") parts.push(`should be ${NAME[need]}`);
   if (syllable.padaFinal) parts.push("pāda end, counts as guru");
+  if (tap) parts.push(tap === "hit" ? "your tap matched" : "your tap missed");
   return parts.join(", ");
 }
 

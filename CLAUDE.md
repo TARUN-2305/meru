@@ -34,6 +34,12 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   product truth (Impeccable reads both). `Leaf` is the palm leaf; `MetreTrack` is one pāda, a one-row ARIA grid with
   roving focus (one tab stop, arrows between syllables). Layout helpers live in `src/components/verse.ts`. The
   dev-only `/glyphs` page checks every face for font fallback and shows leaf specimens.
+- `src/audio/`: `rhythm.ts` (pure schedule), `tap.ts` (scores taps by the gap to the next tap, which also works for
+  microphone claps), `onset.ts` (pure clap detection), plus the browser-only `player.ts` (Web Audio, created only on a
+  click) and `clap.ts` (microphone). Hear's behaviour is the pure state machine in `src/screens/hear/moment.ts`
+  (rest → incise → rub, and tap → scored); the component only drives timers and measures positions.
+- Hear shows only Gītā 1.1 and Meghadūta 1.1. The other verses in `verses.json` say "re-verify before display", so
+  they wait for a Sanskrit reader.
 - `src/data/index.ts` gives typed `METRES`, `VERSES` and `metreById`. Syllable indices are 0-based in data and 1-based
   in any text shown to people or the LLM.
 - `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error). It calls an
