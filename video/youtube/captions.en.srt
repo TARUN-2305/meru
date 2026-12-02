@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:06,500
+[Tanpura drone] Every Sanskrit verse is a rhythm
+of light and heavy syllables.
+
+2
+00:00:01,250 --> 00:00:06,000
+[Tones mark each syllable: low for heavy, high for light]
+dhar ma kṣe tre ku ruk ṣe tre
+
+3
+00:00:10,500 --> 00:00:15,000
+Meru. The poet and the prosodist.
+An LLM writes Sanskrit verse. Piṅgala's rules check every syllable.
+
+4
+00:00:15,000 --> 00:00:22,500
+Language models write fluent Sanskrit.
+They can't count its syllables.
+
+5
+00:00:22,500 --> 00:00:27,500
+Meru closes the loop: the scribe drafts, Piṅgala scans every syllable,
+the fixes go back, until every pāda fits.
+
+6
+00:00:27,500 --> 00:00:37,500
+01 Hear. A stylus incises the verse. Play its rhythm, then tap it back.
+Tapped back and scored: 8 of 8 syllables.
+
+7
+00:00:37,500 --> 00:00:46,500
+02 Compose. A live run: Gemini 3.5 Flash-Lite through Meru's proxy.
+Every round is rescanned as it arrives. Fits lock.
+
+8
+00:00:46,500 --> 00:00:55,000
+Side by side, a recorded real run: LLM alone, 43 of 68 syllables fit.
+LLM + Piṅgala, 68 of 68 after 4 rounds.
+
+9
+00:00:55,000 --> 00:01:05,000
+03 Count. Piṅgala's procedures.
+Mandākrāntā is row 18,929 of 131,072 patterns of 17 syllables.
+
+10
+00:01:05,000 --> 00:01:12,500
+04 Meru. The triangle that counts patterns.
+Each number is the sum of the two above it.
+
+11
+00:01:12,500 --> 00:01:17,500
+05 Evidence. Every historical claim, sourced and labelled.
+
+12
+00:01:17,500 --> 00:01:27,500
+Built for research. Pilot, 185 runs: fully fitting verses within 5 calls.
+Early numbers, not yet a result.
+
+13
+00:01:27,500 --> 00:01:35,000
+Hear. Compose. Revise. Count. Meru. Learn.
+
+14
+00:01:35,000 --> 00:01:40,000
+Meru. Piṅgala's rules, checked syllable by syllable.
+Meru checks metre only. Grammar and meaning are not verified.
