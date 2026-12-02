@@ -90,7 +90,13 @@ the checker verifies metre only.
 | F2 | Pattern feedback: required vs found L/G rows | ≤ k |
 | F3 | Meru feedback: syllable-indexed fixes with hints, locked pādas (HANDOFF §4.4) | ≤ k |
 
-k = 5. Every condition uses the same system prompt, temperature and response schema.
+k = 5. Every condition uses the same system prompt, temperature (1.0, set in `bench/models.json`) and response
+schema.
+
+**Harness (`bench/`, S5b):** each model runs in its own lane, paced below its free-tier limit. Rate limits, overload,
+network errors and slow replies are retried with backoff (20, 60, 180 s) and never count as model calls. A run that
+still fails on the provider's side goes to `failures.jsonl` and is retried on the next resume; a run that ends in bad
+JSON is the model's own behaviour and is recorded. Results are append-only JSONL in `bench/results/`.
 
 **Models** (three providers, open and closed weights, one Indian-built). These are the IDs current on 28 Nov 2026.
 Record the exact ID and date with every run, because providers retire models.
@@ -100,7 +106,7 @@ Record the exact ID and date with every run, because providers retire models.
 | Google | `gemini-3.8-flash` (stable; thinking level `low`) | Strong closed model on a free tier |
 | Google | `gemini-3.5-flash-lite` (stable; thinking `low`) | Small and fast; tests whether feedback lifts a weak model |
 | Groq | `openai/gpt-oss-120b` | Open weights, strict JSON-schema mode, very fast |
-| Groq | `llama-3.3-70b-versatile` | A second open family (JSON-object mode only) |
+| Groq | `qwen/qwen3.8-27b` (reasoning hidden) | A second open family, strict JSON-schema mode. Replaces `llama-3.3-70b-versatile`, which Groq no longer serves (HTTP 404, 2 Dec 2026) |
 | Sarvam | `sarvam-105b` (reasoning off) | Indian-built; Sanskrit is not in its listed languages, which is itself a finding |
 
 Request settings per model live in `worker/models.json`, which the Worker, the trace recorder and `bench/` share.

@@ -66,8 +66,9 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   through `src/adapter.ts`, one OpenAI-compatible adapter for Gemini, Groq and Sarvam that `scripts/` and `bench/`
   reuse. It waits out one short `Retry-After` on 429. The allowlist and per-model settings (JSON mode, reasoning) are
   `worker/models.json`; Sarvam needs reasoning off (RESEARCH §5).
-- `bench/` is the experiment harness. It runs in Node, reads `.env`, reuses `src/prosody` and the agent reducer, and
-  writes append-only JSONL so runs can resume.
+- `bench/` is the experiment harness. It runs in Node, reads `.env`, reuses `src/prosody`, the agent loop and the
+  Worker's adapter, and writes append-only JSONL so runs can resume. Provider-side failures are retried and never
+  recorded as results; `bench/lib.ts` holds the grid, pacing, RQ1 scoring by weight rule and the summary statistics.
 - `public/traces/` holds recorded runs that the `mock` provider replays. It is the demo fallback when the network fails.
 - `src/data/*.json` is the source of truth for tests (`test-vectors.json`, `verses.json`), metre definitions
   (`metres.json`) and every historical claim the UI shows (`evidence.json`).
@@ -100,7 +101,9 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   for or handle a key, and never print `.env` values. `bench/` and `npm run record` read `.env` with `--env-file`.
   Never give a key a `VITE_` prefix, because Vite bundles those into the browser. Use `GROQ_API_KEY` only; never
   rotate `GROQ2`–`GROQ4` (see PLAN §2). Prompts go to free tiers: never put personal data in a topic.
-- Experiments: `node --env-file=.env bench/run.ts --pilot` (exists after S5b).
+- Experiments: `npm run bench -- --pilot` (or `--full`; `--models a,b`, `--limit n`, `--dry`), `npm run bench:scansion`
+  (RQ1), `npm run bench:summary`. Results append to `bench/results/*.jsonl`; rerunning resumes. Pacing and temperature
+  are in `bench/models.json`, topics in `bench/topics.json`; pure logic in `bench/lib.ts` is unit-tested.
 - When a test disagrees with the data, check the reference: `python -I -c "import sys; sys.path.insert(0, 'docs/reference'); import prosody_ref as p; print(p.scan('dharmakṣetre kurukṣetre'))"`
 
 ## Rules

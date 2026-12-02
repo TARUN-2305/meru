@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["worker/src", "scripts"]
+  "include": ["worker/src", "scripts", "bench"]
 }

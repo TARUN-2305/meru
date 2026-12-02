@@ -87,7 +87,15 @@ export function requestBody(
   const body: Record<string, unknown> = {
     model: entry.model,
     messages: [
-      { role: "system", content: request.system },
+      {
+        role: "system",
+        // Without schema mode the model never sees the field names, so they go in the prompt.
+        content:
+          entry.json === "object" || entry.json === "none"
+            ? `${request.system}
+JSON schema: ${JSON.stringify(request.schema)}`
+            : request.system,
+      },
       ...request.messages,
     ],
   };

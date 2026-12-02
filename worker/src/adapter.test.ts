@@ -80,6 +80,16 @@ describe("requestBody", () => {
     expect(body.include_reasoning).toBe(false);
   });
 
+  it("puts the schema in the prompt when the provider can't enforce it", () => {
+    const body = requestBody(entry({ json: "object" }), REQUEST);
+    const system = (body.messages as { content: string }[])[0].content;
+    expect(system).toContain('"padas"');
+    const strict = requestBody(entry({ json: "schema" }), REQUEST);
+    expect((strict.messages as { content: string }[])[0].content).toBe(
+      "Be a poet.",
+    );
+  });
+
   it("uses JSON-object mode or no format when asked", () => {
     expect(
       requestBody(entry({ json: "object" }), REQUEST).response_format,

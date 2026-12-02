@@ -137,7 +137,7 @@ describe("worker", () => {
         messages: [{ role: "system", content: "x" }],
       }),
     ).toBe(400);
-    expect(await status({ model: "groq-llama", messages: MESSAGES })).toBe(400);
+    expect(await status({ model: "groq-qwen", messages: MESSAGES })).toBe(400);
     expect(calls).toHaveLength(0);
 
     const missing = await handle(

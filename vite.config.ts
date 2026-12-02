@@ -12,6 +12,7 @@ export default defineConfig({
       "src/**/*.test.{ts,tsx}",
       "worker/**/*.test.ts",
       "scripts/**/*.test.ts",
+      "bench/**/*.test.ts",
     ],
   },
 });

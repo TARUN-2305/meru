@@ -41,11 +41,14 @@
     "app": true
   },
   {
-    "id": "groq-llama",
-    "label": "Llama 3.3 70B on Groq",
+    "id": "groq-qwen",
+    "label": "Qwen 3.8 27B on Groq",
     "provider": "groq",
-    "model": "llama-3.3-70b-versatile",
-    "json": "object",
+    "model": "qwen/qwen3.8-27b",
+    "json": "strict",
+    "extra": {
+      "reasoning_format": "hidden"
+    },
     "app": false
   }
 ]

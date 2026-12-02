@@ -1,0 +1,11 @@
+{
+  "note": "Study models (ids from worker/models.json) and the pace bench/ keeps for each: calls per minute, set below the free-tier limit. Groq's limit is per minute in tokens, so it gets the slowest pace.",
+  "temperature": 1,
+  "models": [
+    { "id": "gemini-flash", "rpm": 8 },
+    { "id": "gemini-flash-lite", "rpm": 12 },
+    { "id": "groq-gpt-oss", "rpm": 6 },
+    { "id": "groq-qwen", "rpm": 6 },
+    { "id": "sarvam-105b", "rpm": 20 }
+  ]
+}
