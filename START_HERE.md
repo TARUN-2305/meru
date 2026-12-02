@@ -18,10 +18,18 @@ This pack gives Claude Code everything it needs to build Meru.
 3. First prompt: `Do S0 from docs/HANDOFF.md §9. Read §3 first.`
 4. Then one session per row of the build plan, for example: `/clear`, then `Do S1. Read HANDOFF §4. Tests first.`
 
-## Before S5 (the live AI loop)
-- Create a Gemini API key in Google AI Studio and copy the exact current Flash model ID.
-- Create a free Cloudflare account. Claude Code will set up the Worker; you run
-  `npx wrangler secret put GEMINI_API_KEY` yourself so the key never passes through chat.
+## The live AI loop (set up in S5)
+- Keys live in `.env` at the project root (names in `.env.example`). Never commit it, and never give a key a `VITE_`
+  prefix.
+- Local: run `npm run worker:dev` in one terminal and `npm run dev` in another. The Worker loads only
+  `GEMINI_API_KEY`, `GROQ_API_KEY` and `SARVAM_API_KEY` from `.env`; Compose then lists the live models.
+- Record a run for offline replay: `npm run record -- --model gemini-flash-lite --metre mandakranta --mode pingala --topic "..."`.
+  Model ids are in `worker/models.json`.
+- Deploying (S8) needs a free Cloudflare account. Set `ALLOWED_ORIGIN` in `worker/wrangler.jsonc` to the site's origin,
+  then run these yourself, so the keys never pass through chat:
+  `npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.jsonc` (and the same for `GROQ_API_KEY` and
+  `SARVAM_API_KEY`), then `npx wrangler deploy --config worker/wrangler.jsonc`. Build the site with `VITE_PROXY_URL`
+  set to the Worker's URL.
 
 ## Get one check from a person
 Ask someone who reads Sanskrit to look over `src/data/verses.json` and the AI glosses in your recorded traces before the demo.

@@ -15,16 +15,49 @@ const files = import.meta.glob<unknown>("../../public/traces/*.json", {
   import: "default",
 });
 
+const GITA = [
+  "dharmakṣetre kurukṣetre",
+  "samavetā yuyutsavaḥ",
+  "māmakāḥ pāṇḍavāś caiva",
+  "kim akurvata sañjaya",
+];
+
+type Reply = { status: number; body: unknown };
+let proxy: { generate: Reply; requests: Record<string, unknown>[] };
+
 beforeEach(() => {
-  // Serve public/traces as the dev server would.
-  vi.stubGlobal("fetch", (url: string) => {
+  proxy = {
+    generate: {
+      status: 200,
+      body: {
+        json: { padas: GITA, gloss: "On the field of dharma." },
+        usage: { in: 300, out: 90 },
+      },
+    },
+    requests: [],
+  };
+  // Serve public/traces as the dev server would (synthetic runs only, so these tests don't change when real
+  // recordings are added), and a fake Worker at https://proxy.test.
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    const reply = (status: number, body: unknown) =>
+      Promise.resolve({
+        ok: status < 400,
+        status,
+        json: () => Promise.resolve(body),
+      });
+    if (url === "https://proxy.test/v1/models") {
+      return reply(200, [{ id: "gemini-flash", label: "Gemini 3.8 Flash" }]);
+    }
+    if (url === "https://proxy.test/v1/generate") {
+      proxy.requests.push(JSON.parse(String(init?.body)));
+      return reply(proxy.generate.status, proxy.generate.body);
+    }
     const name = String(url).split("/traces/")[1];
-    const body = files[`../../public/traces/${name}`];
-    return Promise.resolve({
-      ok: body !== undefined,
-      status: body === undefined ? 404 : 200,
-      json: () => Promise.resolve(body),
-    });
+    let body = files[`../../public/traces/${name}`];
+    if (name === "index.json") {
+      body = (body as { synthetic: boolean }[]).filter((e) => e.synthetic);
+    }
+    return reply(body === undefined ? 404 : 200, body);
   });
 });
 
@@ -135,5 +168,65 @@ describe("Compose", () => {
         .getByRole("button", { name: "Compose verse" })
         .hasAttribute("disabled"),
     ).toBe(true);
+  });
+
+  it("composes live through the proxy, with an editable topic and tokens", async () => {
+    render(<Compose replaySpeed={0} proxyUrl="https://proxy.test" />);
+    fireEvent.change(await screen.findByLabelText("Metre"), {
+      target: { value: "anustubh" },
+    });
+    const poet = await screen.findByLabelText("Poet");
+    await waitFor(() =>
+      expect(
+        within(poet).queryByRole("option", { name: "Gemini 3.8 Flash" }),
+      ).toBeTruthy(),
+    );
+    fireEvent.change(poet, { target: { value: "live:gemini-flash" } });
+    const topic = screen.getByLabelText("Topic");
+    expect(topic.hasAttribute("readonly")).toBe(false);
+    fireEvent.change(topic, { target: { value: "A lamp lit at dusk" } });
+    await composeVerse();
+    expect(
+      await screen.findByText("Every pāda fits after one round."),
+    ).toBeTruthy();
+    expect(screen.getByText("Gemini 3.8 Flash, live")).toBeTruthy();
+    expect(screen.getByText("Tokens this round: 300 in · 90 out")).toBeTruthy();
+    expect(screen.queryByText("synthetic data")).toBeNull();
+    const request = proxy.requests[0] as {
+      model: string;
+      messages: { content: string }[];
+    };
+    expect(request.model).toBe("gemini-flash");
+    expect(request.messages[0].content).toContain("Topic: A lamp lit at dusk");
+    expect(request).not.toHaveProperty("system");
+  });
+
+  it("offers a recorded run when the live model fails", async () => {
+    proxy.generate = {
+      status: 429,
+      body: { error: { kind: "rate_limited", message: "Too many" } },
+    };
+    render(<Compose replaySpeed={0} proxyUrl="https://proxy.test" />);
+    fireEvent.change(await screen.findByLabelText("Metre"), {
+      target: { value: "anustubh" },
+    });
+    const poet = await screen.findByLabelText("Poet");
+    await waitFor(() =>
+      expect(
+        within(poet).queryByRole("option", { name: "Gemini 3.8 Flash" }),
+      ).toBeTruthy(),
+    );
+    fireEvent.change(poet, { target: { value: "live:gemini-flash" } });
+    await composeVerse();
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "rate-limited",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Replay recorded run" }),
+    );
+    expect(
+      await screen.findByText("Every pāda fits after 2 rounds."),
+    ).toBeTruthy();
+    expect(screen.getAllByText("synthetic data").length).toBeGreaterThan(0);
   });
 });

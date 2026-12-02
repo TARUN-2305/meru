@@ -15,7 +15,7 @@ plan. The research design is in `docs/RESEARCH.md`.
 | Build, tests, lint | Vite, Vitest, ESLint, Prettier | Vite 8, Vitest 5, **oxlint**, Prettier 3 | Scaffolded in S0 from `create-vite` 9.4 (react-ts), which now ships oxlint instead of ESLint |
 | Routing | not specified | Own History API router in `src/router/` | Six fixed routes with no parameters; avoids a dependency |
 | LLM providers | Gemini via Worker | **Gemini, Groq and Sarvam** through one OpenAI-compatible adapter in the Worker | All three accept OpenAI-style chat requests; one code path, with a per-provider allowlist |
-| Gemini model | "Flash, ID from env" | `gemini-3.8-flash` default, `gemini-3.5-flash-lite` fast. Never `gemini-2.5-*` | 2.5 Flash and Pro are deprecated, and their requests get rerouted from 1 Dec 2026 |
+| Gemini model | "Flash, ID from env" | `gemini-3.8-flash` and `gemini-3.5-flash-lite`, both offered live; Flash-Lite is the reliable one. Never `gemini-2.5-*` | 2.5 Flash and Pro are deprecated, and their requests get rerouted from 1 Dec 2026 |
 | Experiments | — | New `bench/` Node harness that reads `.env` locally | Needed for the paper; keys never reach the browser |
 | Motion | one orchestrated moment | **one signature moment per screen** (Section 3) | The brief now asks for spectacular; each moment must teach something |
 
@@ -43,14 +43,17 @@ would apply Hindi schwa deletion, which changes syllable counts and breaks the m
 accurate sound.
 
 **Using the keys efficiently:**
-- Send only misfit pādas for revision, with locked pādas as context (HANDOFF §7.1), so later rounds stay short.
-- Keep reasoning low: Gemini 3.8 Flash `thinking_level: low` (it cannot be turned off), Flash-Lite `minimal`, Sarvam
-  `reasoning_effort: low`. Reasoning tokens count toward Sarvam's `max_tokens`, which defaults to 2,048.
-- Live demo: Groq for speed, Gemini for quality, a recorded trace if either fails.
+- Send only misfit pādas for revision, with locked pādas as context (HANDOFF §7.1), so later rounds stay short. Each
+  revision sends the draft request plus the latest round only, so the prompt stays the same size every round.
+- Keep reasoning low: Gemini 3.8 Flash `low` (it cannot be turned off; `minimal` is rejected), Flash-Lite `low`.
+  **Sarvam: reasoning off** (`reasoning_effort: null`). With reasoning on it fills JSON fields with `"..."`, and without
+  JSON mode its reasoning uses the whole token budget (S5 finding, RESEARCH §5).
+- Live demo: Gemini 3.5 Flash-Lite answers in 1–2 s and is the safest live poet; Groq is fast but hits its per-minute
+  limit within one loop; Gemini 3.8 Flash was overloaded (HTTP 503) on 2 Dec 2026. A recorded trace if any fails.
 - Research: run from `bench/` with one concurrency limit per model, set below its RPM. Back off on 429 and stop on
   Sarvam 402 (credit exhausted). Write append-only JSONL and resume from it, so interrupted runs are never paid twice.
-- Read keys server-side only: the Worker uses `wrangler secret put` in production and `worker/.dev.vars` locally; `bench/` runs
-  with `node --env-file=.env`. **Never prefix a key with `VITE_`**, because Vite bundles every `VITE_` variable into the
+- Read keys server-side only: the Worker uses `wrangler secret put` in production and, locally, `npm run worker:dev`,
+  which loads only the three declared secrets from `.env`; `bench/` and `npm run record` run with `--env-file=.env`. **Never prefix a key with `VITE_`**, because Vite bundles every `VITE_` variable into the
   browser.
 
 ---
@@ -112,7 +115,7 @@ One Claude Code session per row. Start each with `/clear` and name the sections 
 | S2 ✓ | `PRODUCT.md`, `DESIGN.md`, tokens, fonts, `Leaf`, `MetreTrack`, `/glyphs` | HANDOFF §5 · PLAN §3–4 | No glyph fallback; leaf readable at 360 px; `/impeccable critique` has no high-severity issues. Done 28 Nov 2026; critique run in-thread (helper binary not run) |
 | S3 ✓ | Hear: rhythm engine, tap capture, **Incision** | HANDOFF §5.5, §6.1 · PLAN §3 | Gītā 1.1 plays and incises; tap scoring works; reduced motion shows the end state. Done 28 Nov 2026. Tap scoring uses gaps between taps, not hold length, so microphone claps work too (see `src/audio/tap.ts`) |
 | S4 ✓ | Agent reducer; mock provider; Compose with pothi and duel on a synthetic trace; `MetreTrack` aligns columns when the length is wrong (full alignment path, not just the first gap). F1–F3 feedback levels already exist from S1 | HANDOFF §6.4, §7.1–7.4 | Reducer tests cover fit, misfit, max rounds, bad JSON and timeout; the pothi flips with ←/→. Done 28 Nov 2026; the reducer also has the study's `resample` mode (B1) |
-| S5 | Worker with OpenAI-compatible adapter for Gemini, Groq and Sarvam (allowlisted models); proxy provider; record three real traces | HANDOFF §7.5–7.6 · PLAN §1–2 | A live run completes for each provider; traces replay offline |
+| S5 ✓ | Worker with OpenAI-compatible adapter for Gemini, Groq and Sarvam (allowlisted models); proxy provider; record three real traces | HANDOFF §7.5–7.6 · PLAN §1–2 | A live run completes for each provider; traces replay offline. Done 2 Dec 2026: full loops recorded for Gemini 3.5 Flash-Lite (4), Sarvam and Groq; 3.8 Flash answered once, then was overloaded. Model settings in `worker/models.json` |
 | S5b | `bench/` harness: runner, conditions B0–F3, resumable JSONL, rate limiting; RQ1 scansion test; **start the pilot** | RESEARCH §4–6 | Pilot of 250 runs completes; a summary table prints |
 | Gate | Review | — | If the live loop is unreliable, demo from recorded traces. If behind schedule, cut Chant and mātrā-meru |
 | S6 | Count, with **131,072 leaves** | HANDOFF §6.2 · PLAN §3 | Prastāra animates for n ≤ 6; mandākrāntā = row 18,929; zoom holds 60 fps |

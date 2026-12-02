@@ -190,6 +190,21 @@ describe("loopReducer (HANDOFF §7.1)", () => {
     expect(state.best).toBe(0);
   });
 
+  it("sends back only the latest round, so the prompt stays the same size", () => {
+    const worse = ["kaścit", ...MEGHADUTA.slice(1)];
+    const state = play([
+      { type: "start", config: config() },
+      respond(MISFIT_1),
+      { type: "scanned" },
+      respond(worse),
+      { type: "scanned" },
+    ]);
+    expect(state.phase).toBe("revising");
+    const messages = nextMessages(state);
+    expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(JSON.parse(messages[1].content).padas[0]).toBe("kaścit");
+  });
+
   it("runs one round only in LLM-alone mode", () => {
     const state = play([
       { type: "start", config: config({ mode: "alone" }) },

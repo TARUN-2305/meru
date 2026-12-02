@@ -26,7 +26,9 @@ export interface LLMProvider {
   generate(request: GenerateRequest): Promise<GenerateResult>;
 }
 
-export type ErrorKind = "timeout" | "rate_limited" | "bad_json" | "network";
+/** `upstream`: the model service answered with an error (bad key, no credit, server error, unknown model). */
+export type ErrorKind =
+  "timeout" | "rate_limited" | "bad_json" | "network" | "upstream";
 
 export class ProviderError extends Error {
   readonly kind: ErrorKind;

@@ -145,6 +145,8 @@ export function errorText(
       return "The model is rate-limited right now. Wait a minute and try again, or replay a recorded run.";
     case "bad_json":
       return "The model's reply wasn't in the verse format, twice in a row. Try again.";
+    case "upstream":
+      return "The model service refused the request. Try another model, or replay a recorded run.";
     default:
       return "Couldn't reach the model. Check the connection and try again, or replay a recorded run.";
   }

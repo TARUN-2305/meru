@@ -11,6 +11,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "worker:dev": "wrangler dev --config worker/wrangler.jsonc --env-file .env --port 8787",
+    "record": "tsx --env-file=.env scripts/record-trace.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
@@ -35,8 +37,10 @@
     "jsdom": "^31.0.1",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   }
 }

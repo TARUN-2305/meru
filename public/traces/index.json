@@ -1,5 +1,65 @@
 [
   {
+    "id": "mandakranta-pingala-gemini-flash-lite-2026-12-02",
+    "file": "mandakranta-pingala-gemini-flash-lite-2026-12-02.json",
+    "metre": "mandakranta",
+    "mode": "pingala",
+    "topic": "The monsoon reaching Bengaluru's lakes",
+    "model": "gemini-3.5-flash-lite",
+    "label": "Gemini 3.5 Flash-Lite",
+    "synthetic": false
+  },
+  {
+    "id": "mandakranta-alone-gemini-flash-lite-2026-12-02",
+    "file": "mandakranta-alone-gemini-flash-lite-2026-12-02.json",
+    "metre": "mandakranta",
+    "mode": "alone",
+    "topic": "The monsoon reaching Bengaluru's lakes",
+    "model": "gemini-3.5-flash-lite",
+    "label": "Gemini 3.5 Flash-Lite",
+    "synthetic": false
+  },
+  {
+    "id": "anustubh-pingala-gemini-flash-lite-2026-12-02",
+    "file": "anustubh-pingala-gemini-flash-lite-2026-12-02.json",
+    "metre": "anustubh",
+    "mode": "pingala",
+    "topic": "A lamp lit at dusk before study",
+    "model": "gemini-3.5-flash-lite",
+    "label": "Gemini 3.5 Flash-Lite",
+    "synthetic": false
+  },
+  {
+    "id": "anustubh-alone-gemini-flash-lite-2026-12-02",
+    "file": "anustubh-alone-gemini-flash-lite-2026-12-02.json",
+    "metre": "anustubh",
+    "mode": "alone",
+    "topic": "A lamp lit at dusk before study",
+    "model": "gemini-3.5-flash-lite",
+    "label": "Gemini 3.5 Flash-Lite",
+    "synthetic": false
+  },
+  {
+    "id": "mandakranta-pingala-sarvam-105b-2026-12-02",
+    "file": "mandakranta-pingala-sarvam-105b-2026-12-02.json",
+    "metre": "mandakranta",
+    "mode": "pingala",
+    "topic": "The monsoon reaching Bengaluru's lakes",
+    "model": "sarvam-105b",
+    "label": "Sarvam 105B",
+    "synthetic": false
+  },
+  {
+    "id": "anustubh-pingala-groq-gpt-oss-2026-12-02",
+    "file": "anustubh-pingala-groq-gpt-oss-2026-12-02.json",
+    "metre": "anustubh",
+    "mode": "pingala",
+    "topic": "A lamp lit at dusk before study",
+    "model": "openai/gpt-oss-120b",
+    "label": "GPT-OSS 120B on Groq",
+    "synthetic": false
+  },
+  {
     "id": "synthetic-mandakranta-pingala",
     "file": "synthetic-mandakranta-pingala.json",
     "metre": "mandakranta",

@@ -1,0 +1,19 @@
+// Meru's model proxy. Local: `npm run worker:dev` (reads keys from the root .env).
+// Production (S8): set ALLOWED_ORIGIN to the site's origin, then the user runs
+//   npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.jsonc   (and GROQ_API_KEY, SARVAM_API_KEY)
+// Model IDs live in worker/models.json, not here.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "meru-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Only these are loaded from .env in local dev; GROQ2–GROQ4 never reach the Worker (PLAN §2).
+  "secrets": {
+    "required": ["GEMINI_API_KEY", "GROQ_API_KEY", "SARVAM_API_KEY"],
+  },
+  "vars": {
+    "ALLOWED_ORIGIN": "http://localhost:5173",
+    // Generate requests per client per 10 minutes. A side-by-side run of 5 rounds makes up to 10.
+    "RATE_LIMIT": "30",
+  },
+}

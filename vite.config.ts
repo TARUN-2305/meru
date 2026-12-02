@@ -8,6 +8,10 @@ export default defineConfig({
     // Pure TypeScript (src/prosody, src/agent) runs in Node. Component tests opt in to a DOM with
     // a `// @vitest-environment jsdom` comment at the top of the file.
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: [
+      "src/**/*.test.{ts,tsx}",
+      "worker/**/*.test.ts",
+      "scripts/**/*.test.ts",
+    ],
   },
 });

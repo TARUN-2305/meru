@@ -1,0 +1,51 @@
+[
+  {
+    "id": "gemini-flash",
+    "label": "Gemini 3.8 Flash",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "json": "schema",
+    "reasoning": "low",
+    "app": true
+  },
+  {
+    "id": "groq-gpt-oss",
+    "label": "GPT-OSS 120B on Groq",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "json": "strict",
+    "reasoning": "low",
+    "extra": {
+      "include_reasoning": false
+    },
+    "app": true
+  },
+  {
+    "id": "sarvam-105b",
+    "label": "Sarvam 105B",
+    "provider": "sarvam",
+    "model": "sarvam-105b",
+    "json": "schema",
+    "extra": {
+      "reasoning_effort": null
+    },
+    "app": true
+  },
+  {
+    "id": "gemini-flash-lite",
+    "label": "Gemini 3.5 Flash-Lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "json": "schema",
+    "reasoning": "low",
+    "app": true
+  },
+  {
+    "id": "groq-llama",
+    "label": "Llama 3.3 70B on Groq",
+    "provider": "groq",
+    "model": "llama-3.3-70b-versatile",
+    "json": "object",
+    "app": false
+  }
+]

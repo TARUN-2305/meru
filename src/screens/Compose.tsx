@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { LoopState, Mode, RoundResult } from "../agent/loop";
 import { mockProvider } from "../agent/providers/mock";
+import {
+  listModels,
+  proxyProvider,
+  type ModelInfo,
+} from "../agent/providers/proxy";
+import type { LLMProvider } from "../agent/providers/types";
 import { errorText, runLoop } from "../agent/run";
 import {
   loadTrace,
   loadTraceIndex,
-  type Trace,
   type TraceIndexEntry,
 } from "../agent/trace";
 import { RhythmPlayer } from "../audio/player";
@@ -22,8 +27,20 @@ import "./Compose.css";
 type Side = Extract<Mode, "alone" | "pingala">;
 type Choice = Side | "duel";
 
+/** Where the verses come from: a recorded run (replayed, works offline) or a live model through the proxy. */
+type Poet =
+  | { kind: "recorded"; key: string; label: string; model: string }
+  | { kind: "live"; key: string; label: string; model: ModelInfo };
+
+interface RunSource {
+  label: string;
+  synthetic: boolean;
+  live: boolean;
+  note?: string;
+}
+
 interface SideRun {
-  trace: Trace;
+  source: RunSource;
   state: LoopState;
   /** Round on the front leaf. */
   view: number;
@@ -40,12 +57,29 @@ const GLYPH: Readonly<Record<Weight, string>> = { L: "।", G: "ऽ" };
 
 const canAnimate = () => typeof requestAnimationFrame === "function";
 
-export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
+/** The Worker's URL. In development it defaults to `npm run worker:dev`; production builds set VITE_PROXY_URL. */
+const PROXY_URL: string | null =
+  import.meta.env.VITE_PROXY_URL ||
+  (import.meta.env.DEV ? "http://localhost:8787" : null);
+
+const DEFAULT_TOPIC = "The monsoon reaching Bengaluru's lakes";
+
+export default function Compose({
+  replaySpeed = 1,
+  proxyUrl = PROXY_URL,
+}: {
+  replaySpeed?: number;
+  proxyUrl?: string | null;
+}) {
   const reducedMotion = usePrefersReducedMotion();
   const [entries, setEntries] = useState<TraceIndexEntry[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [modelsChecked, setModelsChecked] = useState(!proxyUrl);
   const [metreId, setMetreId] = useState("mandakranta");
   const [choice, setChoice] = useState<Choice>("pingala");
+  const [poetKey, setPoetKey] = useState<string | null>(null);
+  const [liveTopic, setLiveTopic] = useState(DEFAULT_TOPIC);
   const [maxRounds, setMaxRounds] = useState(5);
   const [sound, setSound] = useState(true);
   const [runs, setRuns] = useState<Partial<Record<Side, SideRun>>>({});
@@ -63,14 +97,44 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
         ),
       );
   }, []);
+  useEffect(() => {
+    if (!proxyUrl) return;
+    const controller = new AbortController();
+    listModels(proxyUrl, controller.signal)
+      .then(setModels)
+      .catch(() => {
+        if (!controller.signal.aborted) setModels([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setModelsChecked(true);
+      });
+    return () => controller.abort();
+  }, [proxyUrl]);
   useEffect(() => () => abort.current?.abort(), []);
 
   const metre = metreById(metreId);
   const sides: Side[] = choice === "duel" ? ["alone", "pingala"] : [choice];
-  const entryFor = (side: Side) =>
-    entries?.find((e) => e.metre === metreId && e.mode === side);
-  const available = entries !== null && sides.every((side) => entryFor(side));
-  const topic = entryFor(sides[sides.length - 1])?.topic ?? "";
+  const recorded = recordedPoets(entries ?? [], metreId, sides);
+  const live: Poet[] = proxyUrl
+    ? models.map((model) => ({
+        kind: "live",
+        key: `live:${model.id}`,
+        label: model.label,
+        model,
+      }))
+    : [];
+  const poets = [...recorded, ...live];
+  const poet = poets.find((p) => p.key === poetKey) ?? poets[0];
+  const isLive = poet?.kind === "live";
+  const entryFor = (model: string, side: Side) =>
+    entries?.find(
+      (e) => e.metre === metreId && e.mode === side && e.model === model,
+    );
+  const topic =
+    poet?.kind === "recorded"
+      ? (entryFor(poet.model, sides[sides.length - 1])?.topic ?? "")
+      : liveTopic;
+  const available = poet !== undefined && (!isLive || liveTopic.trim() !== "");
   const soundSide: Side = sides[sides.length - 1];
 
   function setSide(
@@ -131,7 +195,8 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
     });
   }
 
-  async function compose() {
+  async function compose(chosen: Poet | undefined = poet) {
+    if (!chosen) return;
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
@@ -141,14 +206,38 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
     try {
       await Promise.all(
         sides.map(async (side) => {
-          const entry = entryFor(side);
-          if (!entry) return;
-          const trace = await loadTrace(entry);
+          let provider: LLMProvider;
+          let source: RunSource;
+          let runTopic: string;
+          if (chosen.kind === "live") {
+            if (!proxyUrl) return;
+            provider = proxyProvider(proxyUrl, chosen.model);
+            source = {
+              label: `${chosen.label}, live`,
+              synthetic: false,
+              live: true,
+            };
+            runTopic = liveTopic.trim();
+          } else {
+            const entry = entryFor(chosen.model, side);
+            if (!entry) return;
+            const trace = await loadTrace(entry);
+            provider = mockProvider(trace, { speed: replaySpeed });
+            source = {
+              label: trace.synthetic
+                ? "Hand-made example"
+                : `${trace.label ?? trace.model}, recorded`,
+              synthetic: trace.synthetic,
+              live: false,
+              note: trace.note,
+            };
+            runTopic = trace.topic;
+          }
           await runLoop({
-            provider: mockProvider(trace, { speed: replaySpeed }),
+            provider,
             config: {
               metre,
-              topic: trace.topic,
+              topic: runTopic,
               mode: side,
               maxRounds,
               level: "full",
@@ -156,7 +245,7 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
             signal: controller.signal,
             onState: (state) =>
               setSide(side, (run) => ({
-                trace,
+                source,
                 state,
                 view: frontRound(state),
                 scan: run?.scan ?? null,
@@ -178,6 +267,15 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
     abort.current?.abort();
     setRunning(false);
   }
+
+  /** After a live failure: switch to the first recorded run for this metre and replay it (HANDOFF §7.6). */
+  const replayRecorded =
+    recorded.length > 0
+      ? () => {
+          setPoetKey(recorded[0].key);
+          void compose(recorded[0]);
+        }
+      : undefined;
 
   const shown = sides.filter((side) => runs[side]);
 
@@ -217,16 +315,54 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
         </div>
 
         <div className="field">
+          <label htmlFor="compose-poet">Poet</label>
+          <select
+            id="compose-poet"
+            value={poet?.key ?? ""}
+            onChange={(e) => setPoetKey(e.target.value)}
+            disabled={running || poets.length === 0}
+          >
+            {recorded.length > 0 ? (
+              <optgroup label="Recorded runs (work offline)">
+                {recorded.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+            {live.length > 0 ? (
+              <optgroup label="Live models">
+                {live.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+          </select>
+          {modelsChecked && live.length === 0 ? (
+            <p className="field__hint">
+              Live models are unavailable right now; recorded runs still work.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="field">
           <label htmlFor="compose-topic">Topic</label>
           <input
             id="compose-topic"
             value={topic}
-            readOnly
+            readOnly={!isLive}
+            disabled={running && isLive}
+            maxLength={120}
+            onChange={(e) => setLiveTopic(e.target.value)}
             aria-describedby="compose-topic-hint"
           />
           <p id="compose-topic-hint" className="field__hint">
-            Recorded runs keep their own topic. Live models are not connected
-            yet.
+            {isLive
+              ? "Sent to the model provider with the prompt. Leave out names and personal details."
+              : "Recorded runs keep their own topic."}
           </p>
         </div>
 
@@ -275,9 +411,6 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
             />
             <span>Sound</span>
           </label>
-          <p className="compose-model">
-            Model: recorded run <span className="chip">synthetic data</span>
-          </p>
         </div>
 
         <div className="compose-form__actions">
@@ -288,11 +421,14 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
           >
             {running ? "Stop" : "Compose verse"}
           </button>
-          {!available && entries !== null ? (
+          {poet === undefined && entries !== null && modelsChecked ? (
             <p className="field__hint">
               No recorded run for {metre.name} yet. Recorded runs exist for
               anuṣṭubh and mandākrāntā.
             </p>
+          ) : null}
+          {isLive && liveTopic.trim() === "" ? (
+            <p className="field__hint">Write a topic first.</p>
           ) : null}
           {loadError ? <p className="compose-error">{loadError}</p> : null}
         </div>
@@ -320,6 +456,7 @@ export default function Compose({ replaySpeed = 1 }: { replaySpeed?: number }) {
               onView={(view) =>
                 setSide(side, (run) => (run ? { ...run, view } : run))
               }
+              onReplay={runs[side]?.source.live ? replayRecorded : undefined}
             />
           ))}
         </div>
@@ -334,15 +471,17 @@ function SidePanel({
   metre,
   titled,
   onView,
+  onReplay,
 }: {
   side: Side;
   run: SideRun;
   metre: Metre;
   titled: boolean;
   onView: (view: number) => void;
+  onReplay?: () => void;
 }) {
   const [showSent, setShowSent] = useState(false);
-  const { state, trace, scan } = run;
+  const { state, source, scan } = run;
   const config = state.config;
   const round = state.rounds[run.view];
   const maxRounds = config?.maxRounds ?? 5;
@@ -363,7 +502,8 @@ function SidePanel({
               : `Round ${round.round} of ${maxRounds} · ${fixesText(round.fixes)}`
             : "Waiting for the first draft"}
         </p>
-        {trace.synthetic ? <span className="chip">synthetic data</span> : null}
+        {source.synthetic ? <span className="chip">synthetic data</span> : null}
+        <p className="side__poet">{source.label}</p>
       </header>
 
       <p className="side__status" aria-live="polite">
@@ -438,6 +578,12 @@ function SidePanel({
             {round.totalSyllables} syllables
           </p>
           {state.rounds.length > 1 ? <RoundBars rounds={state.rounds} /> : null}
+          {round.usage ? (
+            <p className="side__tokens">
+              Tokens this round: {round.usage.in.toLocaleString("en-IN")} in ·{" "}
+              {round.usage.out.toLocaleString("en-IN")} out
+            </p>
+          ) : null}
           <EndNote state={state} />
           <p className="gloss">
             <span className="gloss__label">
@@ -445,7 +591,7 @@ function SidePanel({
             </span>{" "}
             “{round.gloss}”
           </p>
-          {trace.note ? <p className="side__note">{trace.note}</p> : null}
+          {source.note ? <p className="side__note">{source.note}</p> : null}
           {sent ? (
             <div className="sent">
               <button
@@ -473,12 +619,53 @@ function SidePanel({
       ) : null}
 
       {state.phase === "error" && state.error ? (
-        <p className="compose-error" role="alert">
-          {errorText(state.error.kind)}
-        </p>
+        <div className="compose-failure">
+          <p className="compose-error" role="alert">
+            {errorText(state.error.kind)}
+          </p>
+          {onReplay ? (
+            <button
+              type="button"
+              className="button button--quiet"
+              onClick={onReplay}
+            >
+              Replay recorded run
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
+}
+
+/** Recorded runs for this metre, one per model, that cover every side shown. Real recordings come first. */
+function recordedPoets(
+  entries: readonly TraceIndexEntry[],
+  metreId: string,
+  sides: readonly Side[],
+): Poet[] {
+  const poets: Poet[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.metre !== metreId || seen.has(entry.model)) continue;
+    seen.add(entry.model);
+    const covers = sides.every((side) =>
+      entries.some(
+        (e) =>
+          e.metre === metreId && e.mode === side && e.model === entry.model,
+      ),
+    );
+    if (!covers) continue;
+    poets.push({
+      kind: "recorded",
+      key: `recorded:${entry.model}`,
+      label: entry.synthetic
+        ? "Hand-made example (synthetic)"
+        : (entry.label ?? entry.model),
+      model: entry.model,
+    });
+  }
+  return poets;
 }
 
 /** Fit by round, as text and as bars. */

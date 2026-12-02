@@ -1,5 +1,6 @@
 # Generated and verified data: never reformat (CLAUDE.md rule 2)
 src/data/
+public/traces/
 
 # Handoff spec, plans and installed skills keep their own formatting
 docs/

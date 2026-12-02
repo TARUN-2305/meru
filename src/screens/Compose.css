@@ -86,11 +86,6 @@
   accent-color: var(--haritala);
 }
 
-.compose-model {
-  color: var(--patra-muted);
-  font-size: var(--text-14);
-}
-
 .compose-form__actions {
   display: flex;
   flex-wrap: wrap;
@@ -159,9 +154,17 @@
   text-align: center;
 }
 
-.side__note {
+.side__note,
+.side__poet,
+.side__tokens {
   color: var(--patra-muted);
   font-size: var(--text-14);
+}
+
+.compose-failure {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
 }
 
 .end-note {

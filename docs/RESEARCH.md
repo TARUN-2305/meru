@@ -98,10 +98,16 @@ Record the exact ID and date with every run, because providers retire models.
 | Provider | Model | Why |
 | --- | --- | --- |
 | Google | `gemini-3.8-flash` (stable; thinking level `low`) | Strong closed model on a free tier |
-| Google | `gemini-3.5-flash-lite` (stable; thinking `minimal`) | Small and fast; tests whether feedback lifts a weak model |
+| Google | `gemini-3.5-flash-lite` (stable; thinking `low`) | Small and fast; tests whether feedback lifts a weak model |
 | Groq | `openai/gpt-oss-120b` | Open weights, strict JSON-schema mode, very fast |
 | Groq | `llama-3.3-70b-versatile` | A second open family (JSON-object mode only) |
-| Sarvam | `sarvam-105b` (reasoning `low`) | Indian-built; Sanskrit is not in its listed languages, which is itself a finding |
+| Sarvam | `sarvam-105b` (reasoning off) | Indian-built; Sanskrit is not in its listed languages, which is itself a finding |
+
+Request settings per model live in `worker/models.json`, which the Worker, the trace recorder and `bench/` share.
+
+**Prompt context:** each revision sends the draft request, the latest verse and Piṅgala's feedback on it, not the whole
+conversation. Locked pādas are already frozen in the latest verse, and a fixed-size prompt keeps every round inside
+free-tier token limits. Full history (about 800 more tokens a round) is a possible ablation.
 
 **Metres** (from `src/data/metres.json`): anuṣṭubh (8, rule), indravajrā (11), vasantatilakā (14), mandākrāntā (17),
 śārdūlavikrīḍita (19), sragdharā (21). These cover lengths from 8 to 21 syllables.
@@ -118,6 +124,8 @@ Avoid devotional subjects, so no output can be mistaken for scripture.
 - RQ1: per-syllable scansion accuracy, with a confusion count per weight rule
 - RQ5: judge score for topic fidelity and meaning kept from round 1. A Sanskrit reader rates grammaticality for
   about 40 sampled verses, blind to condition.
+- Lexical validity: the share of words a Sanskrit morphological analyser recognises (tool to be chosen in S5b). Metre
+  fit alone can be gamed with filler syllables (see the S5 observations below).
 
 **Statistics:** paired comparisons on the same topic × metre × model (McNemar for fit/no-fit; Wilcoxon for rounds),
 with 95% bootstrap confidence intervals. Do not report a difference without its interval.
@@ -130,6 +138,19 @@ with 95% bootstrap confidence intervals. Do not report a difference without its 
 - Check for memorised verses: flag outputs that overlap known texts (for example the eight verified verses and Gītā
   1.1) by long n-grams.
 
+**Observations from the S5 runs (2 Dec 2026).** Single runs, recorded in `public/traces/`: anecdotes that shape the
+study design, not evidence.
+- Gemini 3.5 Flash-Lite with F3 feedback repaired a mandākrāntā verse in four rounds (46, 66, 67, then 68 of 68
+  syllables); alone it reached 43 of 68. On anuṣṭubh it fit at the first draft, with or without feedback.
+- Sarvam 105B with F3 rose from 43 to 52 of 68 syllables and then stalled for three rounds.
+- GPT-OSS 120B copied the feedback's vocabulary into the verse ("laghuḥ guro" as words). In another run it reached a
+  full anuṣṭubh fit by padding with filler syllables ("ti dī pyaḥ te"). This is why lexical validity is a metric.
+- Sarvam 105B with reasoning on returned the placeholder `"..."` in every JSON field (both `json_schema` and
+  `json_object`); with reasoning on and no JSON mode, reasoning used all 4,096 tokens and returned nothing. With
+  reasoning off and `json_schema` it writes real verse in about 1 s. Report per-model settings.
+- Gemini 3.8 Flash answered once (11 s), then returned HTTP 503 (overloaded) after waits of 34 to 161 s on the same
+  day; `minimal` thinking is rejected for it (HTTP 400). The harness must back off on 503 and log failures as data.
+
 ---
 
 ## 6. Budget and feasibility (free tiers, 28 Nov 2026)
@@ -141,6 +162,9 @@ with 95% bootstrap confidence intervals. Do not report a difference without its 
   to improve Google's products, so prompts must never contain personal data.
 - **Sarvam:** ₹100 of free credit that never expires; `sarvam-105b` costs ₹10 input and ₹25 output per million tokens
   (introductory price to the end of 2026). The Sarvam share of the experiment costs a few rupees.
+- **Groq in practice (2 Dec 2026):** `gpt-oss-120b` hit the free tier's per-minute limit in round 4 or 5 of a loop
+  run back to back, even with fixed-size prompts. The adapter waits out one `Retry-After` of up to 8 s; `bench/` must
+  also pace calls per model.
 - The harness must be **resumable** (append-only JSONL, skip runs already done), respect each model's RPM, back off on
   429, and count reasoning tokens. At free-tier daily token caps, the full grid takes days, not hours. Start the pilot
   as soon as S5 works.

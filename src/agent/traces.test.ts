@@ -43,9 +43,21 @@ describe("public/traces", () => {
         expect(trace.synthetic || trace.provider !== "synthetic").toBe(true);
       });
 
-      it("has only replies that parse", () => {
+      it("has only replies that parse, unless it is a real recording", () => {
+        // A real model may send a malformed reply; the loop retries it once, and the replay must do the same.
         const replies = trace.turns.filter((t) => t.response !== undefined);
-        expect(replies.every((t) => parseVerse(t.response).ok)).toBe(true);
+        expect(
+          !trace.synthetic || replies.every((t) => parseVerse(t.response).ok),
+        ).toBe(true);
+      });
+
+      it("records real runs truthfully", () => {
+        expect(
+          trace.synthetic ||
+            (trace.outcome !== undefined &&
+              trace.label !== undefined &&
+              /model output/i.test(trace.note ?? "")),
+        ).toBe(true);
       });
 
       it("replays to the end it was made to show", async () => {
@@ -55,19 +67,31 @@ describe("public/traces", () => {
             metre: metreById(trace.metre),
             topic: trace.topic,
             mode: trace.mode,
-            maxRounds: 5,
+            maxRounds: trace.maxRounds ?? 5,
             level: trace.level ?? "full",
           },
         });
-        expect(state.phase).toBe("done");
-        expect(state.rounds).toHaveLength(trace.turns.length);
-        // Piṅgala runs converge; LLM-alone runs stop after one misfit draft.
-        const expected = {
-          pingala: "fit",
-          alone: "alone",
-          resample: state.endReason,
-        }[trace.mode];
-        expect(state.endReason).toBe(expected);
+        const actual = {
+          phase: state.phase,
+          endReason: state.endReason,
+          fitSyllables: state.rounds.map((r) => r.fitSyllables),
+        };
+        // A real recording replays exactly as the live run ended. Synthetic Piṅgala runs converge, one round per
+        // turn; synthetic LLM-alone runs stop after one misfit draft.
+        const expected = trace.outcome ?? {
+          phase: "done",
+          endReason: {
+            pingala: "fit",
+            alone: "alone",
+            resample: state.endReason,
+          }[trace.mode],
+          fitSyllables: actual.fitSyllables.slice(0, trace.turns.length),
+        };
+        expect(actual).toEqual(expected);
+        expect(
+          trace.outcome !== undefined ||
+            state.rounds.length === trace.turns.length,
+        ).toBe(true);
       });
     });
   }

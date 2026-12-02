@@ -1,0 +1,48 @@
+{
+  "id": "anustubh-alone-gemini-flash-lite-2026-12-02",
+  "recordedAt": "2026-12-02T05:04:52.631Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "label": "Gemini 3.5 Flash-Lite",
+  "metre": "anustubh",
+  "mode": "alone",
+  "level": "full",
+  "maxRounds": 5,
+  "topic": "A lamp lit at dusk before study",
+  "synthetic": false,
+  "note": "Recorded live on 2 Dec 2026 with Gemini 3.5 Flash-Lite. The verse is model output: Meru checks its metre only, not its Sanskrit.",
+  "outcome": {
+    "phase": "done",
+    "endReason": "alone",
+    "fitSyllables": [
+      32
+    ]
+  },
+  "turns": [
+    {
+      "round": 1,
+      "request": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Metre: Anuṣṭubh (śloka). Each pāda has 8 syllables with this weight pattern (L = laghu, G = guru, ? = either):\nPādas 1 and 3: ? ? ? ? L G G ?\nPādas 2 and 4: ? ? ? ? L G L ?\nExample of a scanned pāda: \"dhar ma kṣe tre ku ruk ṣe tre\" = G G G G L G G G.\nTopic: A lamp lit at dusk before study\nWrite the verse."
+          }
+        ]
+      },
+      "response": {
+        "padas": [
+          "sandhyāyāṃ dīpakalpoktiḥ",
+          "paṭhanāya prajāyate",
+          "jñānadīpo bhaved dhi eṣa",
+          "tamaso nāśanaḥ paraḥ"
+        ],
+        "gloss": "At dusk, the utterance sparked by the small lamp arises for study. This very lamp of knowledge becomes the supreme destroyer of darkness."
+      },
+      "latencyMs": 1249,
+      "usage": {
+        "in": 246,
+        "out": 106
+      }
+    }
+  ]
+}

@@ -44,18 +44,28 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   in any text shown to people or the LLM.
 - `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error) with modes
   `alone` (B0), `pingala` (F1–F3 by feedback level) and `resample` (B1). Passing pādas lock and the client ignores model
-  changes to them. `nextMessages()` builds the conversation from the rounds. `run.ts` drives it against any
+  changes to them. `nextMessages()` sends the draft request plus the latest round only (a fixed-size prompt, kept
+  inside free-tier token limits). `run.ts` drives it against any
   `LLMProvider`, with a 20 s timeout, one bad-JSON retry, cancel by `AbortSignal`, and an `afterScore` hook where
   Compose plays its scan sweep. It runs unchanged in Node, which is what `bench/` uses. `schema.ts` validates every
   reply; never trust a provider's schema mode.
-- `src/agent/providers/mock.ts` replays a trace from `public/traces/` (listed in `index.json`). The current traces are
-  synthetic: hand-edited public-domain verses, flagged `"synthetic": true` with a note, and shown with a
-  "synthetic data" chip. `src/agent/traces.test.ts` replays every trace and checks it ends as intended.
-- Compose (`src/screens/Compose.tsx`): metre, mode (LLM alone, LLM + Piṅgala, side by side), rounds, sound. The
-  `Pothi` component holds the rounds as tabs (←/→/Home/End) showing only vermilion marks, with the current round on
-  the front leaf.
-- `worker/` is a Cloudflare Worker: `POST /v1/generate` → Gemini, Groq or Sarvam through one OpenAI-compatible
-  adapter, with an allowlist of provider and model pairs. Keys exist only there, as secrets.
+- `src/agent/providers/mock.ts` replays a trace from `public/traces/` (listed in `index.json`, real recordings first).
+  Real traces come from `scripts/record-trace.ts` and store their `outcome`; synthetic ones are hand-edited
+  public-domain verses, flagged `"synthetic": true` with a note and shown with a "synthetic data" chip.
+  `src/agent/traces.test.ts` replays every trace and checks it ends exactly as recorded. Traces are generated data:
+  Prettier skips them; re-record rather than hand-edit.
+- `src/agent/providers/proxy.ts` calls the Worker with only `{model, messages}` and maps its error kinds
+  (`upstream` = the provider refused: bad key, no credit, overloaded).
+- Compose (`src/screens/Compose.tsx`): metre, poet, topic, mode (LLM alone, LLM + Piṅgala, side by side), rounds, sound.
+  The poet picker lists recorded runs (grouped by model, offline) and the live models the Worker reports; the topic
+  is editable only for live models. A failed live run offers "Replay recorded run". The `Pothi` component holds the
+  rounds as tabs (←/→/Home/End) showing only vermilion marks, with the current round on the front leaf.
+- `worker/` is a Cloudflare Worker. `src/index.ts` holds only the default export (Workers treat named exports as
+  entrypoints); `src/handler.ts` does CORS, an origin check, a 32 KB body cap and a per-IP rate limit, and fixes the
+  system prompt and verse schema itself. `GET /v1/models` lists app models whose key is set; `POST /v1/generate` goes
+  through `src/adapter.ts`, one OpenAI-compatible adapter for Gemini, Groq and Sarvam that `scripts/` and `bench/`
+  reuse. It waits out one short `Retry-After` on 429. The allowlist and per-model settings (JSON mode, reasoning) are
+  `worker/models.json`; Sarvam needs reasoning off (RESEARCH §5).
 - `bench/` is the experiment harness. It runs in Node, reads `.env`, reuses `src/prosody` and the agent reducer, and
   writes append-only JSONL so runs can resume.
 - `public/traces/` holds recorded runs that the `mock` provider replays. It is the demo fallback when the network fails.
@@ -69,21 +79,27 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
 - Audio: Web Audio API directly.
 - Tests: Vitest 5. Tests run in Node by default; component tests begin with `// @vitest-environment jsdom`.
 - Lint: oxlint (`.oxlintrc.json`, with the React hooks and jsx-a11y rules). This replaces the handoff's ESLint: the
-  current Vite template ships oxlint. Format: Prettier defaults; `.prettierignore` keeps it off `src/data/`, `docs/`
-  and Markdown.
-- LLM: provider adapter in `src/agent/providers/`. Default provider in dev is `mock`.
-- Proxy: Cloudflare Worker in `worker/`. The API key lives only there, as a secret.
+  current Vite template ships oxlint. Format: Prettier defaults; `.prettierignore` keeps it off `src/data/`,
+  `public/traces/`, `docs/` and Markdown.
+- LLM: provider adapter in `src/agent/providers/` (`mock`, `proxy`). Compose defaults to a recorded run.
+- Proxy: Cloudflare Worker in `worker/` (wrangler 4, config `worker/wrangler.jsonc`). Keys live only there, as secrets.
+- Scripts: `tsx` runs TypeScript in Node (`scripts/`, later `bench/`); `tsconfig.tools.json` typechecks `worker/src`
+  and `scripts/`.
 
 ## Commands
 - `npm run dev` (port 5173; `/glyphs` exists only here), `npm test`, `npm run build`
 - `npm run check` runs typecheck, lint, format check and tests; run it before calling a task done. `npm run format` fixes
   formatting.
 - One test file: `npx vitest run src/prosody/match.test.ts`. One test by name: `npx vitest run -t "uddishta"`
-- Proxy: from `worker/`, run `npx wrangler dev`. Windows PowerShell 5.1 has no `&&`, so change directory first.
-- Env: `VITE_PROXY_URL` (frontend); `ALLOWED_ORIGIN` and model IDs (Worker). The user runs
-  `npx wrangler secret put <NAME>` themselves; never ask for or handle a key. Locally the Worker reads
-  `worker/.dev.vars`, and `bench/` runs with `node --env-file=.env`. Never give a key a `VITE_` prefix, because Vite
-  bundles those into the browser. Use `GROQ_API_KEY` only; never rotate `GROQ2`–`GROQ4` (see PLAN §2).
+- Proxy: `npm run worker:dev` (port 8787) from the root. It loads only the three secrets declared in
+  `worker/wrangler.jsonc` from `.env`. `wrangler dev` leaves its node and workerd processes running when its shell is
+  killed, so stop whatever listens on 8787 afterwards. In development Compose calls `http://localhost:8787`.
+- Record a live run for replay: `npm run record -- --model <id> --metre <id> --mode alone|pingala --topic "..."`.
+- Env: `VITE_PROXY_URL` (frontend, production builds); `ALLOWED_ORIGIN` and `RATE_LIMIT` (Worker vars). Names are in
+  `.env.example`. The user runs `npx wrangler secret put <NAME> --config worker/wrangler.jsonc` themselves; never ask
+  for or handle a key, and never print `.env` values. `bench/` and `npm run record` read `.env` with `--env-file`.
+  Never give a key a `VITE_` prefix, because Vite bundles those into the browser. Use `GROQ_API_KEY` only; never
+  rotate `GROQ2`–`GROQ4` (see PLAN §2). Prompts go to free tiers: never put personal data in a topic.
 - Experiments: `node --env-file=.env bench/run.ts --pilot` (exists after S5b).
 - When a test disagrees with the data, check the reference: `python -I -c "import sys; sys.path.insert(0, 'docs/reference'); import prosody_ref as p; print(p.scan('dharmakṣetre kurukṣetre'))"`
 

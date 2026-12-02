@@ -168,7 +168,9 @@ export function nextMessages(state: LoopState): Message[] {
     { role: "user", content: draftMessage(config.metre, config.topic) },
   ];
   if (config.mode === "pingala") {
-    for (const round of state.rounds) {
+    // Only the latest round goes back: it already holds the locked pādas, and a fixed-size prompt keeps every round
+    // cheap and inside free-tier token limits (PLAN §2). Full history would grow ~800 tokens a round.
+    for (const round of state.rounds.slice(-1)) {
       messages.push(
         {
           role: "assistant",
