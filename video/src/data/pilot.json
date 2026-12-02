@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-02T06:43:19.727Z",
+  "runs": 185,
+  "conditions": [
+    {
+      "id": "B0",
+      "n": 38,
+      "fullFit": 0.07894736842105263
+    },
+    {
+      "id": "B1",
+      "n": 37,
+      "fullFit": 0.16216216216216217
+    },
+    {
+      "id": "F1",
+      "n": 37,
+      "fullFit": 0.21621621621621623
+    },
+    {
+      "id": "F2",
+      "n": 37,
+      "fullFit": 0.16216216216216217
+    },
+    {
+      "id": "F3",
+      "n": 36,
+      "fullFit": 0.16666666666666666
+    }
+  ],
+  "scansion": [
+    {
+      "model": "GPT-OSS 120B",
+      "verses": 8,
+      "accuracy": 0.5115740740740741
+    },
+    {
+      "model": "Gemini 3.5 Flash-Lite",
+      "verses": 8,
+      "accuracy": 0.4930555555555556
+    },
+    {
+      "model": "Sarvam 105B",
+      "verses": 8,
+      "accuracy": 0.3425925925925926
+    },
+    {
+      "model": "Qwen 3.8 27B",
+      "verses": 8,
+      "accuracy": 0.33796296296296297
+    }
+  ]
+}

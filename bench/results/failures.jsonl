@@ -1,0 +1,8 @@
+{"runId":"groq-llama|anustubh|t0|B0","at":"2026-12-02T05:34:09.490Z","error":{"kind":"upstream","message":"The model service returned HTTP 404."},"rounds":0}
+{"runId":"gemini-flash|anustubh|t0|B0","at":"2026-12-02T05:53:42.909Z","error":{"kind":"upstream","message":"The model service is overloaded."},"rounds":0}
+{"runId":"gemini-flash|anustubh|t0|B1","at":"2026-12-02T05:58:12.326Z","error":{"kind":"rate_limited","message":"The model is rate-limited."},"rounds":0}
+{"runId":"gemini-flash|anustubh|t0|F1","at":"2026-12-02T06:03:45.151Z","error":{"kind":"upstream","message":"The model service is overloaded."},"rounds":0}
+{"runId":"groq-gpt-oss|anustubh|t3|F3","at":"2026-12-02T06:26:04.059Z","error":{"kind":"rate_limited","message":"The model is rate-limited."},"rounds":1}
+{"runId":"groq-gpt-oss|mandakranta|t3|B1","at":"2026-12-02T06:32:05.301Z","error":{"kind":"rate_limited","message":"The model is rate-limited."},"rounds":0}
+{"runId":"groq-gpt-oss|mandakranta|t3|F1","at":"2026-12-02T06:37:06.683Z","error":{"kind":"rate_limited","message":"The model is rate-limited."},"rounds":1}
+{"runId":"groq-gpt-oss|mandakranta|t3|F2","at":"2026-12-02T06:41:48.091Z","error":{"kind":"rate_limited","message":"The model is rate-limited."},"rounds":1}

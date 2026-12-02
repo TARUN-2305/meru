@@ -26,3 +26,8 @@ Thumbs.db
 
 # The original handoff pack (already extracted into this repo)
 meru-claude-code-handoff.zip
+
+# Product video: captures and renders are large and rebuildable
+video/public/captures/
+video/out/
+video/public/score.wav

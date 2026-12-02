@@ -1,0 +1,31 @@
+{
+  "name": "meru-video",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Meru's product video: real app captures (Playwright) composed with motion graphics and a 3D hero (Remotion + three.js).",
+  "type": "module",
+  "scripts": {
+    "capture": "node capture/capture.mjs",
+    "score": "node capture/score.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts MeruLaunch out/meru-launch.mp4 --codec h264 --crf 18 --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --gl=angle",
+    "still": "remotion still src/index.ts MeruLaunch out/still.png --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --gl=angle"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "^5.3.0",
+    "@fontsource/tiro-devanagari-sanskrit": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/three": "^4.0.548",
+    "playwright-core": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "typescript": "~7.0.2"
+  }
+}
