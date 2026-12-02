@@ -3,6 +3,8 @@
 A 100-second launch video for Meru: real runs of the app, recorded with Playwright, composed in Remotion with
 motion graphics, two three.js shots and an original score made in code. 1920 × 1080, 30 fps, H.264 + AAC.
 
+Watch it: https://youtu.be/Lq33pKuX-As
+
 ## Rebuild
 
 From this folder, with the app running (`npm run dev` and, for the live run, `npm run worker:dev` in the repo root):
