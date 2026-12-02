@@ -1,0 +1,75 @@
+.evidence-note {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-width: var(--measure);
+  padding: var(--space-4) 0;
+  border-top: 1px solid color-mix(in srgb, var(--patra) 18%, transparent);
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.evidence-note p {
+  margin: 0;
+}
+
+.evidence-note a {
+  color: var(--patra);
+}
+
+/* Status chips (HANDOFF §6.5): documented is outlined in leaf-pale, a commentator's reading in lac, a modern
+   equivalence sits on raised indigo. */
+.status-chip {
+  display: inline-block;
+  padding: 0.1em 0.7em;
+  border: 1px solid var(--patra);
+  border-radius: 999px;
+  color: var(--patra);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+.status-chip[data-status="commentator"] {
+  border-color: var(--laksha);
+  background: var(--laksha);
+}
+
+.status-chip[data-status="modern"] {
+  border-color: var(--nila-raised);
+  background: var(--nila-raised);
+}
+
+.evidence-key {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.evidence-key div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.evidence-key dt,
+.evidence-key dd {
+  margin: 0;
+}
+
+.evidence-key dd {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.evidence-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-list .evidence-note {
+  font-size: var(--text-16);
+  color: var(--patra);
+}

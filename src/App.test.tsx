@@ -69,7 +69,7 @@ describe("App shell", () => {
     render(<App />);
     fireEvent.click(
       screen.getByRole("link", {
-        name: "See the patterns counted as a triangle",
+        name: "See the patterns counted as a triangle: the meru",
       }),
     );
     expect(heading()).toBe("Meru");

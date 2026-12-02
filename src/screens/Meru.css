@@ -1,0 +1,117 @@
+.meru {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.meru-view {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The mountain: the triangle builds cell by cell on first view. */
+.mountain {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 48rem;
+}
+
+.mountain__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mountain__cell,
+.beats__cell {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--tala-edge);
+  border-radius: 0.75rem;
+  background: var(--nila-raised);
+  color: var(--patra);
+  font: 400 var(--text-18) / 1 var(--font-verse);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: meru-in 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 28ms);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.mountain__cell:hover,
+.beats__cell:hover {
+  border-color: var(--patra);
+}
+
+.mountain__cell[aria-pressed="true"],
+.beats__cell[aria-pressed="true"] {
+  background: var(--tala);
+  color: var(--kajal);
+}
+
+@keyframes meru-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain__cell,
+  .beats__cell {
+    animation: none;
+  }
+}
+
+.beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.beats__cell {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.beats__count {
+  font-size: var(--text-24);
+}
+
+.beats__label {
+  font: 400 var(--text-12) / 1.2 var(--font-ui);
+}
+
+.meru-list {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 48rem;
+}
+
+.meru-list h2 {
+  margin: 0;
+  font-family: var(--font-verse);
+  font-weight: 400;
+  font-size: var(--text-21);
+}
+
+.meru-text {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--patra-muted);
+}
+
+.meru-patterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-21);
+}
