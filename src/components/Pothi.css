@@ -1,0 +1,83 @@
+.pothi {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.pothi__panel {
+  min-width: 0;
+}
+
+/* Earlier leaves behind the front one: same shape, 6 px lower each and slightly inset, fading into the indigo.
+   Offsetting downward only keeps the bundle inside the frame's width, so it never adds a scrollbar. */
+.leaf__edge {
+  position: absolute;
+  inset: 0 calc(var(--k) * 5px);
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid var(--tala-edge);
+  background: var(--tala);
+  opacity: calc(0.8 - var(--k) * 0.16);
+  transform: translateY(calc(var(--k) * 6px));
+  pointer-events: none;
+}
+
+.pothi__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.pothi__tab {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 7.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--patra) 18%, transparent);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--patra-muted);
+  font: 400 var(--text-14) / 1.3 var(--font-ui);
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.pothi__tab:hover {
+  color: var(--patra);
+}
+
+.pothi__tab[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--patra) 60%, transparent);
+  background: var(--nila-raised);
+  color: var(--patra);
+}
+
+.pothi__tab-title {
+  font-weight: 600;
+}
+
+.pothi__tab-meta {
+  font-size: var(--text-12);
+}
+
+.mini-leaf {
+  width: 5.5rem;
+  height: 1.45rem;
+}
+
+.mini-leaf__body {
+  fill: var(--tala);
+  stroke: var(--tala-edge);
+}
+
+.mini-leaf__mark {
+  fill: var(--hingula);
+  stroke: var(--hingula);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}

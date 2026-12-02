@@ -89,19 +89,50 @@ describe("MetreTrack", () => {
     expect(items[16].tabIndex).toBe(-1);
   });
 
-  it("shows the required pattern as a separate strip when the length is wrong", () => {
-    const { container } = render(
+  it("aligns columns when a syllable is missing: a ghost slot stands in its place", () => {
+    render(
       <MetreTrack
         label="Pāda 1"
         syllables={syllabify("kaścit kāntāvirahaguruṇā dhikārāt pramattaḥ")}
         required={MANDAKRANTA}
       />,
     );
-    expect(
-      container.querySelectorAll(".track__required-strip .mark"),
-    ).toHaveLength(17);
-    expect(syllableItems()).toHaveLength(16);
-    expect(syllableItems().filter((li) => li.dataset.mismatch)).toHaveLength(0);
+    const labels = syllableItems().map((c) => c.getAttribute("aria-label"));
+    expect(labels).toHaveLength(17);
+    expect(labels[10]).toBe("missing syllable at position 11, needs guru");
+    expect(labels[11]).toBe("syllable 11, dhi, laghu");
+  });
+
+  it("strikes an extra syllable", () => {
+    render(
+      <MetreTrack
+        label="Pāda 3"
+        syllables={syllabify("māmakāḥ pāṇḍavāś caiva hi")}
+        required="????LGG?"
+      />,
+    );
+    const extra = syllableItems().filter((c) =>
+      c.getAttribute("aria-label")?.includes("extra syllable"),
+    );
+    expect(extra).toHaveLength(1);
+    expect(extra[0].getAttribute("aria-label")).toBe(
+      // The edit appended "hi", and the alignment finds exactly that.
+      "syllable 9, hi, laghu, extra syllable, remove it, pāda end, counts as guru",
+    );
+  });
+
+  it("hides found marks the scan has not reached yet", () => {
+    render(
+      <MetreTrack
+        label="Pāda 1"
+        syllables={EDITED}
+        required={MANDAKRANTA}
+        scanProgress={5}
+      />,
+    );
+    const items = syllableItems();
+    expect(items.filter((c) => c.dataset.unscanned)).toHaveLength(12);
+    expect(items[4].dataset.sounding).toBe("true");
   });
 
   it("puts a caesura gap after each yati segment except the last", () => {

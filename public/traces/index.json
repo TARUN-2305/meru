@@ -1,0 +1,38 @@
+[
+  {
+    "id": "synthetic-mandakranta-pingala",
+    "file": "synthetic-mandakranta-pingala.json",
+    "metre": "mandakranta",
+    "mode": "pingala",
+    "topic": "A cloud carries a message (synthetic)",
+    "model": "none (hand-made)",
+    "synthetic": true
+  },
+  {
+    "id": "synthetic-mandakranta-alone",
+    "file": "synthetic-mandakranta-alone.json",
+    "metre": "mandakranta",
+    "mode": "alone",
+    "topic": "A cloud carries a message (synthetic)",
+    "model": "none (hand-made)",
+    "synthetic": true
+  },
+  {
+    "id": "synthetic-anustubh-pingala",
+    "file": "synthetic-anustubh-pingala.json",
+    "metre": "anustubh",
+    "mode": "pingala",
+    "topic": "The field of dharma (synthetic)",
+    "model": "none (hand-made)",
+    "synthetic": true
+  },
+  {
+    "id": "synthetic-anustubh-alone",
+    "file": "synthetic-anustubh-alone.json",
+    "metre": "anustubh",
+    "mode": "alone",
+    "topic": "The field of dharma (synthetic)",
+    "model": "none (hand-made)",
+    "synthetic": true
+  }
+]

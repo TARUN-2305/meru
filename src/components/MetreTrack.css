@@ -122,10 +122,39 @@
   }
 }
 
-.track__required-strip {
-  display: flex;
-  gap: 0.15em;
-  margin-bottom: 0.2em;
+/* Wrong length: a ghost slot where a syllable is missing, a struck syllable where one is extra. */
+.ghost-slot {
+  display: block;
+  width: 1.3em;
+  height: 1em;
+  margin-block: 0.25em;
+  border: 0.08em dashed var(--hingula);
+  border-radius: 0.2em;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.syl--extra .syl__text {
+  text-decoration: line-through;
+  text-decoration-color: var(--hingula);
+  text-decoration-thickness: 0.09em;
+}
+
+.mark--spacer {
+  visibility: hidden;
+}
+
+/* The corrector's scan: found marks and vermilion stamp in as the playhead passes. */
+.syl[data-unscanned] .mark--found {
+  opacity: 0;
+  transform: scale(1.4);
+}
+
+.syl[data-unscanned][data-mismatch] .syl__text {
+  text-decoration-color: transparent;
+}
+
+.syl--ghost[data-unscanned] .ghost-slot {
+  opacity: 0;
 }
 
 /* --- Signature moment states (S3) ------------------------------------------------------------- */
@@ -138,6 +167,7 @@
 .mark {
   transition:
     color 520ms var(--ease-out),
+    text-decoration-color 220ms var(--ease-out),
     opacity 260ms var(--ease-out),
     transform 260ms var(--ease-out);
   transition-delay: var(--ink-delay, 0ms);

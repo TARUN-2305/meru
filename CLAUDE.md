@@ -42,9 +42,18 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   they wait for a Sanskrit reader.
 - `src/data/index.ts` gives typed `METRES`, `VERSES` and `metreById`. Syllable indices are 0-based in data and 1-based
   in any text shown to people or the LLM.
-- `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error). It calls an
-  `LLMProvider` (`mock` | `proxy` | `webllm`), runs the scan, and sends the feedback block (§4.4) back for misfit
-  pādas only. Passing pādas are locked and sent as context.
+- `src/agent/loop.ts` is a pure reducer (idle → drafting → scanning → revising … → done, or error) with modes
+  `alone` (B0), `pingala` (F1–F3 by feedback level) and `resample` (B1). Passing pādas lock and the client ignores model
+  changes to them. `nextMessages()` builds the conversation from the rounds. `run.ts` drives it against any
+  `LLMProvider`, with a 20 s timeout, one bad-JSON retry, cancel by `AbortSignal`, and an `afterScore` hook where
+  Compose plays its scan sweep. It runs unchanged in Node, which is what `bench/` uses. `schema.ts` validates every
+  reply; never trust a provider's schema mode.
+- `src/agent/providers/mock.ts` replays a trace from `public/traces/` (listed in `index.json`). The current traces are
+  synthetic: hand-edited public-domain verses, flagged `"synthetic": true` with a note, and shown with a
+  "synthetic data" chip. `src/agent/traces.test.ts` replays every trace and checks it ends as intended.
+- Compose (`src/screens/Compose.tsx`): metre, mode (LLM alone, LLM + Piṅgala, side by side), rounds, sound. The
+  `Pothi` component holds the rounds as tabs (←/→/Home/End) showing only vermilion marks, with the current round on
+  the front leaf.
 - `worker/` is a Cloudflare Worker: `POST /v1/generate` → Gemini, Groq or Sarvam through one OpenAI-compatible
   adapter, with an allowlist of provider and model pairs. Keys exist only there, as secrets.
 - `bench/` is the experiment harness. It runs in Node, reads `.env`, reuses `src/prosody` and the agent reducer, and

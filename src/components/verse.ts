@@ -19,3 +19,9 @@ export function yatiBreaks(yati: readonly number[] | undefined): Set<number> {
   }
   return breaks;
 }
+
+/** "fits", "1 fix", "3 fixes": the count of Piṅgala's corrections in a round. */
+export function fixesText(fixes: number): string {
+  if (fixes === 0) return "fits";
+  return fixes === 1 ? "1 fix" : `${fixes} fixes`;
+}

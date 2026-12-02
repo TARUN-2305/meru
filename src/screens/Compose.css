@@ -1,0 +1,328 @@
+.compose-intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* --- Form ------------------------------------------------------------------------------------------------ */
+
+.compose-form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field label,
+.field legend {
+  padding: 0;
+  color: var(--patra);
+  font-weight: 600;
+  font-size: var(--text-14);
+}
+
+.field--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.field__hint {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.compose-form select,
+.compose-form input:not([type="radio"], [type="checkbox"]) {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--patra) 30%, transparent);
+  border-radius: 0.75rem;
+  background: var(--nila-raised);
+  color: var(--patra);
+  font: 400 var(--text-16) / 1.3 var(--font-ui);
+}
+
+.compose-form select:disabled,
+.compose-form input[readonly] {
+  color: var(--patra-muted);
+}
+
+.compose-form select option {
+  background: var(--nila-raised);
+  color: var(--patra);
+}
+
+.metre-pattern {
+  color: var(--patra-muted);
+  font-size: var(--text-18);
+  letter-spacing: 0.04em;
+}
+
+.compose-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--haritala);
+}
+
+.compose-model {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.compose-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--patra-muted);
+  border-radius: 999px;
+  color: var(--patra-muted);
+  font-size: var(--text-12);
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
+
+.compose-error {
+  color: var(--patra);
+  max-width: var(--measure);
+}
+
+.compose-empty {
+  padding: 1.2em 0.5em;
+  font-size: 0.85em;
+}
+
+/* --- Stage ----------------------------------------------------------------------------------------------- */
+
+.compose-stage {
+  display: grid;
+  gap: var(--space-16);
+  isolation: isolate;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.side__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.side__round {
+  font-family: var(--font-verse);
+  font-size: var(--text-21);
+}
+
+.side__status {
+  min-height: 1.55em;
+  color: var(--patra-muted);
+  text-align: center;
+}
+
+.side__facts {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.side__note {
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.end-note {
+  font-family: var(--font-verse);
+  font-size: var(--text-18);
+}
+
+.gloss {
+  max-width: 40rem;
+}
+
+.gloss__label {
+  color: var(--patra-muted);
+}
+
+/* The leaf turns forward when a round arrives or is chosen (PLAN §3: CSS 3D pothi). */
+.compose .leaf {
+  animation: leaf-turn 380ms var(--ease-out);
+  transform-origin: 50% 0;
+}
+
+@keyframes leaf-turn {
+  from {
+    transform: perspective(1400px) rotateX(-58deg) translateY(-10px);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compose .leaf {
+    animation: none;
+  }
+}
+
+.compose-verse {
+  display: grid;
+  row-gap: 0.35em;
+}
+
+.compose-pada {
+  display: grid;
+  grid-template-columns: 1.2em max-content;
+  align-items: center;
+  column-gap: 0.4em;
+}
+
+.compose-pada__marker {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--kajal) 45%, transparent);
+  font-family: var(--font-ui);
+  font-size: 0.45em;
+}
+
+.lock-mark {
+  width: 1.5em;
+  height: 1.5em;
+  fill: var(--laksha);
+}
+
+.compose-pada__error {
+  display: grid;
+  gap: 0.1em;
+  max-width: none;
+}
+
+.compose-pada__error span {
+  color: var(--hingula-ink);
+  font-family: var(--font-ui);
+  font-size: 0.5em;
+  text-shadow: none;
+}
+
+/* --- Facts under the leaf -------------------------------------------------------------------------------- */
+
+.round-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  color: var(--patra-muted);
+  font-size: var(--text-14);
+}
+
+.round-bars__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1.6rem;
+}
+
+.round-bars__bar {
+  width: 0.55rem;
+  border-radius: 2px 2px 0 0;
+  background: var(--patra-muted);
+}
+
+.round-bars__bar[data-fits] {
+  background: var(--patra);
+}
+
+.sent {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.sent__text {
+  max-width: 46rem;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--patra) 20%, transparent);
+  border-radius: 0.75rem;
+  background: var(--nila-raised);
+  color: var(--patra);
+  font-size: var(--text-14);
+  line-height: 1.7;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+/* --- The duel's race ------------------------------------------------------------------------------------- */
+
+.race {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.race__row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 5.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-14);
+}
+
+.race__track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--nila-raised);
+  overflow: hidden;
+}
+
+.race__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--patra-muted);
+  transition: width 700ms var(--ease-out);
+}
+
+.race__fill[data-side="pingala"] {
+  background: var(--tala);
+}
+
+.race__value {
+  color: var(--patra-muted);
+  text-align: right;
+}

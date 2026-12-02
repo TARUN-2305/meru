@@ -68,8 +68,8 @@ departs from HANDOFF §5.7, which scrolled every leaf: reading the whole verse a
 - Focus: 2 px `--haritala` outline, 3 px offset, on indigo. On the leaf, yellow is only 1.3:1 against `--tala`, so a
   focused syllable gets a 2 px `--kajal` outline over a `--haritala` fill instead. Selection, caret and scrollbars are
   themed from the tokens.
-- Wrong length: until S4, the required pattern shows as a separate strip above the syllables. Compose will align the
-  columns (a ghost slot where a syllable is missing, a struck syllable where one is extra).
+- Wrong length: the columns align by Levenshtein alignment. A dashed vermilion ghost slot stands where a syllable is
+  missing (with the required glyph above it), and an extra syllable is struck through in vermilion.
 - Layout works at 360 px; content is left-aligned and the leaf is centred as an object.
 
 ## Motion
@@ -83,3 +83,10 @@ a delay proportional to its position. The lamplight pool glows behind the leaf o
 it runs silently at 45 ms a syllable; on Play it runs at reciting tempo (laghu 260 ms, guru 520 ms) on the audio
 clock, so sound and stylus stay in step. Reduced motion: no stylus, wash or lamplight, every syllable inked, and the
 Indian-yellow playhead alone marks the sounding syllable.
+
+**Compose: the corrector's pass.** When a draft arrives, an Indian-yellow playhead runs along each newly written pāda
+at the metre's tempo (laghu 180 ms, guru 360 ms), all pādas at once, with a tone per syllable for the first. Found
+glyphs and vermilion marks stamp in as it passes. Locked pādas carry a lac diamond and are not re-scanned. Rounds
+stack as a pothi: earlier leaves sit 6 px lower each behind the front leaf, and a row of tabs shows each round's
+vermilion marks on a small leaf. The front leaf turns in on a short rotateX (380 ms). Side by side, two fit meters
+race, the corrected one in `--tala`. Reduced motion: no sweep, no turn; marks appear at once and no tones play.

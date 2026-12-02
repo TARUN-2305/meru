@@ -19,8 +19,11 @@ export {
 export {
   HINTS,
   alignPatterns,
+  alignmentPath,
+  fittingSyllables,
   padaFeedback,
   verseFeedback,
+  type AlignStep,
   type Alignment,
   type FeedbackLevel,
   type InputIssue,

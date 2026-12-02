@@ -1,5 +1,10 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import type { Slot, Syllable, Weight } from "../prosody";
+import {
+  alignmentPath,
+  type Slot,
+  type Syllable,
+  type Weight,
+} from "../prosody";
 import { yatiBreaks } from "./verse";
 import "./MetreTrack.css";
 
@@ -13,6 +18,8 @@ interface MetreTrackProps {
   yati?: readonly number[];
   /** Per-syllable display state for the signature moments (incision, playhead, tap results). */
   states?: readonly (SyllableVisual | undefined)[];
+  /** During the corrector's scan: how many syllables the playhead has passed. Undefined when not scanning. */
+  scanProgress?: number;
 }
 
 export interface SyllableVisual {
@@ -24,13 +31,28 @@ export interface SyllableVisual {
   tap?: "hit" | "miss";
 }
 
+type Cell =
+  | {
+      kind: "syllable";
+      syllable: Syllable;
+      /** Required slot facing this syllable; undefined for an extra syllable or when not comparing. */
+      slot?: Slot;
+      /** The weight the slot needs, when the syllable has the wrong one. */
+      need?: Weight;
+      extra: boolean;
+      /** Index in the required pattern, for caesura gaps. */
+      position: number;
+    }
+  | { kind: "ghost"; slot: Slot; position: number; before: number };
+
 const GLYPH: Readonly<Record<Weight, string>> = { L: "।", G: "ऽ" };
 const NAME: Readonly<Record<Weight, string>> = { L: "laghu", G: "guru" };
 
 /**
  * A pāda with the weight of each syllable (HANDOFF §5.4). It is a one-row grid: one tab stop, with ←/→, Home and
- * End moving between syllables, each announced in full ("syllable 11, a, laghu, should be guru"). The pattern is
- * attached as the grid's description.
+ * End moving between cells, each announced in full ("syllable 11, a, laghu, should be guru"). When a pāda has the
+ * wrong length, the columns are aligned: a ghost slot stands where a syllable is missing, and an extra syllable is
+ * struck through.
  */
 export function MetreTrack({
   label,
@@ -38,24 +60,20 @@ export function MetreTrack({
   required,
   yati,
   states,
+  scanProgress,
 }: MetreTrackProps) {
   const [active, setActive] = useState(0);
-  const cells = useRef<(HTMLDivElement | null)[]>([]);
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
   const descriptionId = useId();
 
   const comparing = required !== undefined;
-  const aligned = comparing && required.length === syllables.length;
-  const breaks = yatiBreaks(yati);
   const found = syllables.map((s) => s.weight).join("");
-
-  function needAt(i: number): Slot | undefined {
-    if (!aligned || i === syllables.length - 1) return undefined;
-    const slot = required[i] as Slot;
-    return slot === "?" ? undefined : slot;
-  }
+  const cells = buildCells(syllables, required);
+  const breaks = yatiBreaks(yati);
+  const scanning = scanProgress !== undefined;
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const last = syllables.length - 1;
+    const last = cells.length - 1;
     const next =
       event.key === "ArrowRight"
         ? Math.min(active + 1, last)
@@ -68,8 +86,9 @@ export function MetreTrack({
               : undefined;
     if (next === undefined) return;
     event.preventDefault();
+    event.stopPropagation(); // arrows here move between syllables, not between rounds
     setActive(next);
-    cells.current[next]?.focus();
+    refs.current[next]?.focus();
   }
 
   return (
@@ -78,13 +97,6 @@ export function MetreTrack({
         {comparing ? `Required ${spaced(required)}. ` : ""}
         Found {spaced(found)}.
       </p>
-      {comparing && !aligned ? (
-        <div className="track__required-strip" aria-hidden="true">
-          {[...required].map((slot, i) => (
-            <Mark key={i} slot={slot as Slot} kind="required" />
-          ))}
-        </div>
-      ) : null}
       <div
         role="grid"
         aria-label={label}
@@ -95,35 +107,67 @@ export function MetreTrack({
         onKeyDown={onKeyDown}
       >
         <div role="row" className="track__syllables">
-          {syllables.map((syllable, i) => {
-            const need = needAt(i);
-            const mismatch = need !== undefined && need !== syllable.weight;
-            const state = states?.[i];
+          {cells.map((cell, i) => {
+            const ref = (el: HTMLDivElement | null) => {
+              refs.current[i] = el;
+            };
+            const shared = {
+              role: "gridcell",
+              ref,
+              tabIndex: i === active ? 0 : -1,
+              onFocus: () => setActive(i),
+              "data-yati": breaks.has(cell.position) || undefined,
+            } as const;
+
+            if (cell.kind === "ghost") {
+              const unscanned = scanning && scanProgress < cell.before;
+              return (
+                <div
+                  key={`ghost-${cell.position}`}
+                  {...shared}
+                  className="syl syl--ghost"
+                  data-unscanned={unscanned || undefined}
+                  aria-label={`missing syllable at position ${cell.position + 1}, needs ${
+                    cell.slot === "?" ? "either weight" : NAME[cell.slot]
+                  }`}
+                >
+                  <Mark slot={cell.slot} kind="required" />
+                  <span className="ghost-slot" aria-hidden="true" />
+                  <MarkSpacer />
+                </div>
+              );
+            }
+
+            const { syllable } = cell;
+            const index = syllable.index;
+            const state = states?.[index];
+            const mismatch = cell.need !== undefined;
+            const unscanned = scanning && index >= scanProgress;
+            const sounding =
+              state?.sounding || (scanning && index === scanProgress - 1);
             return (
               <div
-                key={i}
-                role="gridcell"
-                ref={(el) => {
-                  cells.current[i] = el;
-                }}
-                className="syl"
+                key={`syl-${index}`}
+                {...shared}
+                className={`syl${cell.extra ? " syl--extra" : ""}`}
                 data-weight={syllable.weight}
-                data-mismatch={mismatch || undefined}
+                data-mismatch={mismatch || cell.extra || undefined}
                 data-pada-end={syllable.padaFinal || undefined}
-                data-yati={breaks.has(i) || undefined}
                 data-ink={state?.ink}
-                data-sounding={state?.sounding || undefined}
+                data-sounding={sounding || undefined}
                 data-tap={state?.tap}
-                tabIndex={i === active ? 0 : -1}
-                aria-label={describe(syllable, need, mismatch, state?.tap)}
-                onFocus={() => setActive(i)}
+                data-unscanned={unscanned || undefined}
+                aria-label={describe(syllable, cell, state?.tap)}
               >
-                {aligned ? (
-                  <Mark slot={required[i] as Slot} kind="required" />
-                ) : null}
-                {!comparing ? (
+                {comparing ? (
+                  cell.slot !== undefined ? (
+                    <Mark slot={cell.slot} kind="required" />
+                  ) : (
+                    <MarkSpacer />
+                  )
+                ) : (
                   <Mark slot={syllable.weight} kind="found" />
-                ) : null}
+                )}
                 <span className="syl__text" aria-hidden="true">
                   {syllable.text}
                 </span>
@@ -140,10 +184,60 @@ export function MetreTrack({
   );
 }
 
+function buildCells(syllables: readonly Syllable[], required?: string): Cell[] {
+  if (required === undefined) {
+    return syllables.map((syllable, i) => ({
+      kind: "syllable",
+      syllable,
+      extra: false,
+      position: i,
+    }));
+  }
+  const found = syllables.map((s) => s.weight).join("");
+  return alignmentPath(required, found).map((step): Cell => {
+    const slot = required[step.required] as Slot;
+    switch (step.op) {
+      case "add":
+        return {
+          kind: "ghost",
+          slot,
+          position: step.required,
+          before: step.found,
+        };
+      case "remove":
+        return {
+          kind: "syllable",
+          syllable: syllables[step.found],
+          extra: true,
+          position: step.required,
+        };
+      default:
+        return {
+          kind: "syllable",
+          syllable: syllables[step.found],
+          slot,
+          need: step.op === "sub" && slot !== "?" ? slot : undefined,
+          extra: false,
+          position: step.required,
+        };
+    }
+  });
+}
+
 function Mark({ slot, kind }: { slot: Slot; kind: "required" | "found" }) {
   return (
     <span className={`mark mark--${kind}`} data-slot={slot} aria-hidden="true">
       <span className="mark__glyph">{slot === "?" ? "·" : GLYPH[slot]}</span>
+      <span className="mark__bar" />
+    </span>
+  );
+}
+
+/** Keeps rows aligned where a cell has no mark. */
+function MarkSpacer() {
+  return (
+    <span className="mark mark--spacer" aria-hidden="true">
+      <span className="mark__glyph" />
       <span className="mark__bar" />
     </span>
   );
@@ -169,8 +263,7 @@ function TapMark({ result }: { result: "hit" | "miss" }) {
 
 function describe(
   syllable: Syllable,
-  need: Slot | undefined,
-  mismatch: boolean,
+  cell: Extract<Cell, { kind: "syllable" }>,
   tap?: "hit" | "miss",
 ): string {
   const parts = [
@@ -178,7 +271,8 @@ function describe(
     syllable.text,
     NAME[syllable.naturalWeight],
   ];
-  if (mismatch && need && need !== "?") parts.push(`should be ${NAME[need]}`);
+  if (cell.need) parts.push(`should be ${NAME[cell.need]}`);
+  if (cell.extra) parts.push("extra syllable, remove it");
   if (syllable.padaFinal) parts.push("pāda end, counts as guru");
   if (tap) parts.push(tap === "hit" ? "your tap matched" : "your tap missed");
   return parts.join(", ");

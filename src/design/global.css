@@ -234,7 +234,8 @@ main:focus {
   margin: 0;
   padding: var(--space-1);
   border: 1px solid color-mix(in srgb, var(--patra) 18%, transparent);
-  border-radius: 999px;
+  /* Fully round on one row; still tidy when the options wrap on a phone. */
+  border-radius: 1.375rem;
 }
 
 .segmented__option {

@@ -1,0 +1,27 @@
+{
+  "id": "synthetic-mandakranta-alone",
+  "recordedAt": "2026-11-28T00:00:00Z",
+  "provider": "synthetic",
+  "model": "none (hand-made)",
+  "metre": "mandakranta",
+  "mode": "alone",
+  "level": "full",
+  "topic": "A cloud carries a message (synthetic)",
+  "synthetic": true,
+  "note": "Synthetic, for UI development: rounds were made by hand-editing a public-domain verse. No model wrote this.",
+  "turns": [
+    {
+      "round": 1,
+      "response": {
+        "padas": [
+          "kaścit kāntāvirahaguruṇā adhikārāt pramattaḥ",
+          "śāpenāstaṅgamitamahimā varṣabhogyeṇa bhartuḥ",
+          "yakṣaś cakre janakatanayāsnānapuṇyodeṣu",
+          "snigdhacchāyātaruṣu vasati rāmagiryāśrameṣu"
+        ],
+        "gloss": "Synthetic trace for UI development. No model wrote this verse or this gloss."
+      },
+      "latencyMs": 2100
+    }
+  ]
+}

@@ -166,16 +166,54 @@ export function alignPatterns(
   required: string,
   found: string,
 ): Alignment | null {
+  if (required.length === found.length) return null;
+  const first = alignmentPath(required, found).find(
+    (step) => step.op === "add" || step.op === "remove",
+  );
+  return first
+    ? {
+        action: first.op as "add" | "remove",
+        required: first.required,
+        found: first.found,
+      }
+    : null;
+}
+
+/**
+ * One step of an alignment between a required pattern and a found one.
+ * - match / sub: required[required] faces found[found] (sub when the weight is wrong)
+ * - add: required[required] has no syllable; it belongs before found[found]
+ * - remove: found[found] is extra
+ */
+export interface AlignStep {
+  op: "match" | "sub" | "add" | "remove";
+  required: number;
+  found: number;
+}
+
+/**
+ * Full alignment, used to line up columns and to count fitting syllables. Equal lengths align by position
+ * (as matchPattern does). Otherwise Levenshtein over L/G: "?" slots match anything, and the final required slot
+ * matches the final found syllable whatever its weight. Ties prefer matching, then a missing syllable, then an
+ * extra one.
+ */
+export function alignmentPath(required: string, found: string): AlignStep[] {
   const n = required.length;
   const m = found.length;
-  if (n === m) return null;
-
   const cost = (i: number, j: number) =>
     required[i] === "?" ||
     required[i] === found[j] ||
     (i === n - 1 && j === m - 1)
       ? 0
       : 1;
+
+  if (n === m) {
+    return [...required].map((_, i) => ({
+      op: cost(i, i) === 0 ? "match" : "sub",
+      required: i,
+      found: i,
+    }));
+  }
 
   // d[i][j] = cheapest alignment of required[i:] with found[j:].
   const d = Array.from({ length: n + 1 }, () =>
@@ -194,14 +232,33 @@ export function alignPatterns(
     }
   }
 
+  const steps: AlignStep[] = [];
   let i = 0;
   let j = 0;
-  while (i < n && j < m && cost(i, j) + d[i + 1][j + 1] === d[i][j]) {
-    i++;
-    j++;
+  while (i < n || j < m) {
+    if (i < n && j < m && cost(i, j) + d[i + 1][j + 1] === d[i][j]) {
+      steps.push({
+        op: cost(i, j) === 0 ? "match" : "sub",
+        required: i,
+        found: j,
+      });
+      i++;
+      j++;
+    } else if (i < n && (j === m || 1 + d[i + 1][j] === d[i][j])) {
+      steps.push({ op: "add", required: i, found: j });
+      i++;
+    } else {
+      steps.push({ op: "remove", required: i, found: j });
+      j++;
+    }
   }
-  const add = i < n && (j === m || 1 + d[i + 1][j] === d[i][j]);
-  return { action: add ? "add" : "remove", required: i, found: j };
+  return steps;
+}
+
+/** Syllables that fit their slot, after alignment: the "66 of 68" count. */
+export function fittingSyllables(required: string, found: string): number {
+  return alignmentPath(required, found).filter((step) => step.op === "match")
+    .length;
 }
 
 function weightIssue(syllable: Syllable, need: Weight): WeightIssue {

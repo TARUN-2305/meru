@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { metreById } from "../data";
-import { alignPatterns, padaFeedback, verseFeedback } from "./feedback";
+import {
+  alignPatterns,
+  alignmentPath,
+  fittingSyllables,
+  padaFeedback,
+  verseFeedback,
+} from "./feedback";
 
 const MANDAKRANTA = metreById("mandakranta");
 const EDITED = "kaścit kāntāvirahaguruṇā adhikārāt pramattaḥ";
@@ -161,5 +167,42 @@ describe("alignPatterns", () => {
 
   it("returns null when the lengths match", () => {
     expect(alignPatterns("GLG", "GGG")).toBeNull();
+  });
+});
+
+describe("alignmentPath", () => {
+  const ops = (required: string, found: string) =>
+    alignmentPath(required, found).map((s) => s.op);
+
+  it("aligns equal lengths by position, final slot free", () => {
+    expect(ops("GLG", "GGL")).toEqual(["match", "sub", "match"]);
+  });
+
+  it("places a ghost slot where a syllable is missing", () => {
+    expect(alignmentPath("GGLGG", "GGGG")).toEqual([
+      { op: "match", required: 0, found: 0 },
+      { op: "match", required: 1, found: 1 },
+      { op: "add", required: 2, found: 2 },
+      { op: "match", required: 3, found: 2 },
+      { op: "match", required: 4, found: 3 },
+    ]);
+  });
+
+  it("marks an extra syllable", () => {
+    expect(ops("GGG", "GGLG")).toEqual(["match", "match", "remove", "match"]);
+  });
+
+  it("covers every required slot and every found syllable once", () => {
+    const steps = alignmentPath("GGGGLLLLLGGLGGLGG", "GGGGLLLLGLGGLGGG");
+    expect(steps.filter((s) => s.op !== "remove")).toHaveLength(17);
+    expect(steps.filter((s) => s.op !== "add")).toHaveLength(16);
+  });
+});
+
+describe("fittingSyllables", () => {
+  it("counts aligned syllables of the right weight", () => {
+    expect(fittingSyllables("GGGGLLLLLGGLGGLGG", "GGGGLLLLLGLLGGLGG")).toBe(16);
+    expect(fittingSyllables("GGLGG", "GGGG")).toBe(4);
+    expect(fittingSyllables("????LGG?", "")).toBe(0);
   });
 });

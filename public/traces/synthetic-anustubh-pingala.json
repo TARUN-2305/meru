@@ -1,0 +1,40 @@
+{
+  "id": "synthetic-anustubh-pingala",
+  "recordedAt": "2026-11-28T00:00:00Z",
+  "provider": "synthetic",
+  "model": "none (hand-made)",
+  "metre": "anustubh",
+  "mode": "pingala",
+  "level": "full",
+  "topic": "The field of dharma (synthetic)",
+  "synthetic": true,
+  "note": "Synthetic, for UI development: rounds were made by hand-editing a public-domain verse. No model wrote this.",
+  "turns": [
+    {
+      "round": 1,
+      "response": {
+        "padas": [
+          "dharmakṣetre kurukṣetre",
+          "samavetā yuyutsāvaḥ",
+          "māmakāḥ pāṇḍavāś caiva hi",
+          "kim akurvata sañjaya"
+        ],
+        "gloss": "Synthetic trace for UI development. No model wrote this verse or this gloss."
+      },
+      "latencyMs": 1700
+    },
+    {
+      "round": 2,
+      "response": {
+        "padas": [
+          "dharmakṣetre kurukṣetre",
+          "samavetā yuyutsavaḥ",
+          "māmakāḥ pāṇḍavāś caiva",
+          "kim akurvata sañjaya"
+        ],
+        "gloss": "Synthetic trace for UI development. No model wrote this verse or this gloss."
+      },
+      "latencyMs": 1500
+    }
+  ]
+}

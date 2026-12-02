@@ -1,7 +1,7 @@
 // Web Audio rhythm player (HANDOFF §5.5). Audio never autoplays: the AudioContext is created on the first play() or
 // tick(), which must come from a user gesture. Without Web Audio (tests, old browsers) it keeps time silently.
 import type { Weight } from "../prosody";
-import type { RhythmEvent } from "./rhythm";
+import { TONES, type RhythmEvent } from "./rhythm";
 
 type AudioContextCtor = typeof AudioContext;
 
@@ -50,6 +50,14 @@ export class RhythmPlayer {
         event.weight,
       );
     }
+  }
+
+  /** One syllable's tone, now (the corrector's scan tick, HANDOFF §5.5). */
+  note(weight: Weight): void {
+    const context = this.unlock();
+    if (!context) return;
+    const tone = TONES[weight];
+    this.voice(tone.frequency, context.currentTime, tone.toneMs / 1000, weight);
   }
 
   /** A short click for tap feedback. */
