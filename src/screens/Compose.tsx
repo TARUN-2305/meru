@@ -6,13 +6,19 @@ import {
   proxyProvider,
   type ModelInfo,
 } from "../agent/providers/proxy";
+import { recordingProvider } from "../agent/providers/recording";
 import type { LLMProvider } from "../agent/providers/types";
 import { errorText, runLoop } from "../agent/run";
 import {
   loadTrace,
   loadTraceIndex,
   type TraceIndexEntry,
+  type TraceTurn,
 } from "../agent/trace";
+import { getRun, historyAvailable, saveRun } from "../history/db";
+import { formatSavedAt, savedRunOf, type SavedRun } from "../history/runs";
+import { Link } from "../router/Link";
+import { navigate, useSearchParam } from "../router/history";
 import { RhythmPlayer } from "../audio/player";
 import { SCAN_TIMING, scheduleRhythm, type RhythmEvent } from "../audio/rhythm";
 import { Leaf } from "../components/Leaf";
@@ -84,9 +90,59 @@ export default function Compose({
   const [sound, setSound] = useState(true);
   const [runs, setRuns] = useState<Partial<Record<Side, SideRun>>>({});
   const [running, setRunning] = useState(false);
+  /** The saved run on screen, when opened from History (?run=…). */
+  const [opened, setOpened] = useState<SavedRun | null>(null);
+  const [saveNote, setSaveNote] = useState<"saved" | "failed" | null>(null);
+  const runParam = useSearchParam("run");
   const abort = useRef<AbortController | null>(null);
   const player = useRef<RhythmPlayer | null>(null);
   player.current ??= new RhythmPlayer();
+
+  useEffect(() => {
+    if (!runParam || !historyAvailable()) return;
+    let current = true;
+    getRun(runParam)
+      .then((run) => {
+        if (!current) return;
+        if (!run) {
+          setLoadError("That saved run isn't in this browser.");
+          return;
+        }
+        abort.current?.abort();
+        setRunning(false);
+        setMetreId(run.metre);
+        setChoice(run.choice);
+        setMaxRounds(run.maxRounds);
+        setLiveTopic(run.topic);
+        setPoetKey(`live:${run.model.id}`);
+        setSaveNote(null);
+        setLoadError(null);
+        setOpened(run);
+        const source: RunSource = {
+          label: `${run.model.label}, saved run`,
+          synthetic: false,
+          live: false,
+        };
+        const shownRuns: Partial<Record<Side, SideRun>> = {};
+        for (const side of ["alone", "pingala"] as Side[]) {
+          const saved = run.sides[side];
+          if (!saved) continue;
+          shownRuns[side] = {
+            source,
+            state: saved.state,
+            view: frontRound(saved.state),
+            scan: null,
+          };
+        }
+        setRuns(shownRuns);
+      })
+      .catch(() => {
+        if (current) setLoadError("Saved runs couldn't be read.");
+      });
+    return () => {
+      current = false;
+    };
+  }, [runParam]);
 
   useEffect(() => {
     loadTraceIndex()
@@ -203,15 +259,28 @@ export default function Compose({
     if (sound) player.current?.unlock();
     setRuns({});
     setRunning(true);
+    setSaveNote(null);
+    setOpened(null);
+    if (runParam) navigate("/compose", { replace: true });
+    const startedAt = new Date();
+    const finished: Partial<
+      Record<Side, { state: LoopState; turns: TraceTurn[] }>
+    > = {};
     try {
       await Promise.all(
         sides.map(async (side) => {
           let provider: LLMProvider;
           let source: RunSource;
           let runTopic: string;
+          const turns: TraceTurn[] = [];
+          let round = 1;
           if (chosen.kind === "live") {
             if (!proxyUrl) return;
-            provider = proxyProvider(proxyUrl, chosen.model);
+            provider = recordingProvider(
+              proxyProvider(proxyUrl, chosen.model),
+              turns,
+              () => round,
+            );
             source = {
               label: `${chosen.label}, live`,
               synthetic: false,
@@ -233,7 +302,7 @@ export default function Compose({
             };
             runTopic = trace.topic;
           }
-          await runLoop({
+          const state = await runLoop({
             provider,
             config: {
               metre,
@@ -243,15 +312,18 @@ export default function Compose({
               level: "full",
             },
             signal: controller.signal,
-            onState: (state) =>
+            onState: (state) => {
+              round = state.rounds.length + 1;
               setSide(side, (run) => ({
                 source,
                 state,
                 view: frontRound(state),
                 scan: run?.scan ?? null,
-              })),
-            afterScore: (round) => sweep(side, round, controller.signal),
+              }));
+            },
+            afterScore: (scored) => sweep(side, scored, controller.signal),
           });
+          finished[side] = { state, turns };
         }),
       );
     } catch {
@@ -260,6 +332,30 @@ export default function Compose({
       );
     } finally {
       if (abort.current === controller) setRunning(false);
+    }
+    if (chosen.kind === "live") await keep(chosen.model, startedAt, finished);
+  }
+
+  /** Saves a finished live run (also a stopped or failed one) to this browser's History. */
+  async function keep(
+    model: ModelInfo,
+    savedAt: Date,
+    sidesRun: Partial<Record<Side, { state: LoopState; turns: TraceTurn[] }>>,
+  ) {
+    if (!historyAvailable()) return;
+    const saved = savedRunOf({
+      id: crypto.randomUUID(),
+      savedAt,
+      choice,
+      model: { id: model.id, label: model.label },
+      sides: sidesRun,
+    });
+    if (!saved) return;
+    try {
+      await saveRun(saved);
+      setSaveNote("saved");
+    } catch {
+      setSaveNote("failed");
     }
   }
 
@@ -430,9 +526,27 @@ export default function Compose({
           {isLive && liveTopic.trim() === "" ? (
             <p className="field__hint">Write a topic first.</p>
           ) : null}
+          {saveNote === "saved" ? (
+            <p className="field__hint" role="status">
+              Saved in this browser. <Link to="/history">See all runs</Link>
+            </p>
+          ) : null}
+          {saveNote === "failed" ? (
+            <p className="compose-error">
+              This run couldn't be saved. The browser may be out of space or in
+              private mode.
+            </p>
+          ) : null}
           {loadError ? <p className="compose-error">{loadError}</p> : null}
         </div>
       </form>
+
+      {opened ? (
+        <p className="compose-opened">
+          Saved run from {formatSavedAt(opened.savedAt)}. Compose verse to run
+          it again live. <Link to="/history">All runs</Link>
+        </p>
+      ) : null}
 
       {choice === "duel" && shown.length > 0 ? (
         <Race runs={runs} metre={metre} />

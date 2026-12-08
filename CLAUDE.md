@@ -60,6 +60,11 @@ The full spec is `docs/HANDOFF.md`. Read only the section a task names; do not r
   The poet picker lists recorded runs (grouped by model, offline) and the live models the Worker reports; the topic
   is editable only for live models. A failed live run offers "Replay recorded run". The `Pothi` component holds the
   rounds as tabs (←/→/Home/End) showing only vermilion marks, with the current round on the front leaf.
+- `src/history/`: live runs from Compose are saved when they end (also stopped or failed ones) in the browser's
+  IndexedDB (`db.ts`; nothing leaves the device). A `SavedRun` (`runs.ts`, pure and tested) holds each side's final
+  `LoopState`, shown as-is when opened, and a replayable `Trace` recorded by `providers/recording.ts` (which
+  `scripts/record-trace.ts` also uses). The History page (`/history`) groups runs by day; `/compose?run=<id>` opens one
+  (`useSearchParam` in `src/router/history.ts`). Recorded replays are not saved. Tests use `fake-indexeddb`.
 - `worker/` is a Cloudflare Worker. `src/index.ts` holds only the default export (Workers treat named exports as
   entrypoints); `src/handler.ts` does CORS, an origin check, a 32 KB body cap and a per-IP rate limit, and fixes the
   system prompt and verse schema itself. `GET /v1/models` lists app models whose key is set; `POST /v1/generate` goes

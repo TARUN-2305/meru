@@ -6,6 +6,7 @@ import Compose from "./screens/Compose";
 import Count from "./screens/Count";
 import Evidence from "./screens/Evidence";
 import Hear from "./screens/Hear";
+import History from "./screens/History";
 import Meru from "./screens/Meru";
 import NotFound from "./screens/NotFound";
 
@@ -19,6 +20,7 @@ const SCREENS: Record<RouteId, ElementType> = {
   count: Count,
   meru: Meru,
   compose: Compose,
+  history: History,
   evidence: Evidence,
   glyphs: GlyphCheck,
 };

@@ -26,13 +26,13 @@ describe("App shell", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the four top-bar links from HANDOFF §6", () => {
+  it("shows the top-bar links: HANDOFF §6 plus History", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main" });
     const labels = Array.from(nav.querySelectorAll("a")).map(
       (link) => link.textContent,
     );
-    expect(labels).toEqual(["Hear", "Count", "Compose", "Evidence"]);
+    expect(labels).toEqual(["Hear", "Count", "Compose", "History", "Evidence"]);
   });
 
   it("starts on Hear and marks it as the current page", () => {

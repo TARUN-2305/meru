@@ -8,9 +8,14 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { Mode } from "../src/agent/loop";
-import { ProviderError, type LLMProvider } from "../src/agent/providers/types";
+import { recordingProvider } from "../src/agent/providers/recording";
+import type { LLMProvider } from "../src/agent/providers/types";
 import { runLoop } from "../src/agent/run";
-import type { Trace, TraceIndexEntry, TraceTurn } from "../src/agent/trace";
+import {
+  buildTrace,
+  type TraceIndexEntry,
+  type TraceTurn,
+} from "../src/agent/trace";
 import { METRES, metreById } from "../src/data";
 import { PROVIDERS, callModel, findModel } from "../worker/src/adapter";
 
@@ -49,45 +54,20 @@ const maxRounds = Number(values.rounds);
 const turns: TraceTurn[] = [];
 let round = 1;
 
-/** Calls the model and records every turn, including failures, in the order the loop sees them. */
-const provider: LLMProvider = {
+const direct: LLMProvider = {
   id: "proxy",
   label: entry.label,
   async generate({ system, messages, schema, signal }) {
-    const started = Date.now();
-    const request = { messages: messages.map((m) => ({ ...m })) };
-    try {
-      const result = await callModel(
-        entry,
-        key,
-        { system, messages, schema },
-        { signal },
-      );
-      turns.push({
-        round,
-        request,
-        response: result.json,
-        latencyMs: Date.now() - started,
-        usage: result.usage,
-      });
-      return { json: result.json, usage: result.usage };
-    } catch (error) {
-      // With no outer signal, an abort here means the loop's timeout fired.
-      const kind = error instanceof ProviderError ? error.kind : "timeout";
-      const message =
-        error instanceof ProviderError
-          ? error.message
-          : "The model didn't reply in time.";
-      turns.push({
-        round,
-        request,
-        error: { kind, message },
-        latencyMs: Date.now() - started,
-      });
-      throw error;
-    }
+    const result = await callModel(
+      entry,
+      key,
+      { system, messages, schema },
+      { signal },
+    );
+    return { json: result.json, usage: result.usage };
   },
 };
+const provider = recordingProvider(direct, turns, () => round);
 
 const state = await runLoop({
   provider,
@@ -116,26 +96,15 @@ if (state.phase !== "done" && !values["keep-errors"]) {
 
 const date = new Date();
 const id = `${metre.id}-${mode}-${entry.id}-${date.toISOString().slice(0, 10)}`;
-const trace: Trace = {
+const trace = buildTrace({
   id,
-  recordedAt: date.toISOString(),
+  recordedAt: date,
   provider: entry.provider,
   model: entry.model,
   label: entry.label,
-  metre: metre.id,
-  mode,
-  level: "full",
-  maxRounds,
-  topic: values.topic,
-  synthetic: false,
-  note: `Recorded live on ${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} with ${entry.label}. The verse is model output: Meru checks its metre only, not its Sanskrit.`,
-  outcome: {
-    phase: state.phase,
-    endReason: state.endReason,
-    fitSyllables: state.rounds.map((r) => r.fitSyllables),
-  },
+  state,
   turns,
-};
+});
 await writeFile(
   new URL(`${id}.json`, TRACES),
   `${JSON.stringify(trace, null, 2)}\n`,

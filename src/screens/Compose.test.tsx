@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "fake-indexeddb/auto";
 import {
   cleanup,
   fireEvent,
@@ -8,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearRuns, listRuns } from "../history/db";
 import Compose from "./Compose";
 
 const files = import.meta.glob<unknown>("../../public/traces/*.json", {
@@ -25,7 +27,9 @@ const GITA = [
 type Reply = { status: number; body: unknown };
 let proxy: { generate: Reply; requests: Record<string, unknown>[] };
 
-beforeEach(() => {
+beforeEach(async () => {
+  window.history.replaceState(null, "", "/compose");
+  await clearRuns();
   proxy = {
     generate: {
       status: 200,
@@ -228,5 +232,64 @@ describe("Compose", () => {
       await screen.findByText("Every pāda fits after 2 rounds."),
     ).toBeTruthy();
     expect(screen.getAllByText("synthetic data").length).toBeGreaterThan(0);
+  });
+
+  it("saves a live run in this browser, and opens it again from ?run=", async () => {
+    const view = render(
+      <Compose replaySpeed={0} proxyUrl="https://proxy.test" />,
+    );
+    fireEvent.change(await screen.findByLabelText("Metre"), {
+      target: { value: "anustubh" },
+    });
+    const poet = await screen.findByLabelText("Poet");
+    await waitFor(() =>
+      expect(
+        within(poet).queryByRole("option", { name: "Gemini 3.8 Flash" }),
+      ).toBeTruthy(),
+    );
+    fireEvent.change(poet, { target: { value: "live:gemini-flash" } });
+    fireEvent.change(screen.getByLabelText("Topic"), {
+      target: { value: "A lamp lit at dusk" },
+    });
+    await composeVerse();
+    expect((await screen.findByRole("status")).textContent).toContain(
+      "Saved in this browser",
+    );
+    const [saved] = await listRuns();
+    expect(saved.topic).toBe("A lamp lit at dusk");
+    expect(saved.model).toEqual({
+      id: "gemini-flash",
+      label: "Gemini 3.8 Flash",
+    });
+    expect(saved.sides.pingala?.trace.turns).toHaveLength(1);
+    expect(saved.sides.pingala?.trace.outcome?.endReason).toBe("fit");
+    view.unmount();
+
+    // Opening it renders the saved result at once, without calling the model.
+    window.history.replaceState(null, "", `/compose?run=${saved.id}`);
+    const calls = proxy.requests.length;
+    render(<Compose replaySpeed={0} proxyUrl="https://proxy.test" />);
+    expect(await screen.findByText(/^Saved run from/)).toBeTruthy();
+    expect(screen.getByText("Every pāda fits after one round.")).toBeTruthy();
+    expect(screen.getByText("Gemini 3.8 Flash, saved run")).toBeTruthy();
+    expect((screen.getByLabelText("Metre") as HTMLSelectElement).value).toBe(
+      "anustubh",
+    );
+    expect(proxy.requests.length).toBe(calls);
+  });
+
+  it("doesn't save recorded replays", async () => {
+    render(<Compose replaySpeed={0} proxyUrl="https://proxy.test" />);
+    await composeVerse();
+    await screen.findByText("Every pāda fits after 3 rounds.");
+    expect(await listRuns()).toEqual([]);
+  });
+
+  it("says when a saved run isn't in this browser", async () => {
+    window.history.replaceState(null, "", "/compose?run=missing");
+    render(<Compose replaySpeed={0} />);
+    expect(
+      await screen.findByText("That saved run isn't in this browser."),
+    ).toBeTruthy();
   });
 });

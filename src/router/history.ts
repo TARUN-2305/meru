@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-// A minimal History API router. Meru has six fixed routes and no parameters, so a library is not needed.
+// A minimal History API router. Meru has a few fixed routes and one query parameter (?run= on Compose), so a library
+// is not needed.
 
 /** The deploy base without a trailing slash: '' when the app is served from '/'. */
 export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "");
@@ -40,9 +41,24 @@ export function usePath(): string {
   return useSyncExternalStore(subscribe, getSnapshot, () => "/");
 }
 
-/** Goes to an app path, adding a history entry. Does nothing if already there. */
-export function navigate(path: string): void {
-  if (getSnapshot() === path) return;
-  window.history.pushState(null, "", toHref(path));
+function getSearch(): string {
+  return window.location.search;
+}
+
+/** A query parameter of the current URL, or null. Re-renders when it changes. */
+export function useSearchParam(name: string): string | null {
+  const search = useSyncExternalStore(subscribe, getSearch, () => "");
+  return new URLSearchParams(search).get(name);
+}
+
+/**
+ * Goes to an app path, which may carry a query ("/compose?run=…"). Adds a history entry unless `replace` is set.
+ * Does nothing if already there.
+ */
+export function navigate(to: string, options: { replace?: boolean } = {}) {
+  if (getSnapshot() + getSearch() === to) return;
+  const href = toHref(to);
+  if (options.replace) window.history.replaceState(null, "", href);
+  else window.history.pushState(null, "", href);
   for (const listener of listeners) listener();
 }

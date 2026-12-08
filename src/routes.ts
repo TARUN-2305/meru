@@ -1,12 +1,12 @@
 export type RouteId =
-  "hear" | "count" | "meru" | "compose" | "evidence" | "glyphs";
+  "hear" | "count" | "meru" | "compose" | "history" | "evidence" | "glyphs";
 
 export type RouteDef = {
   id: RouteId;
   path: string;
   /** Used for the nav label and the document title. */
   title: string;
-  /** Shown in the top bar (HANDOFF §6: Hear · Count · Compose · Evidence). */
+  /** Shown in the top bar (HANDOFF §6: Hear · Count · Compose · Evidence, plus History for saved runs). */
   inNav: boolean;
   /** Only served by the dev server. */
   devOnly?: boolean;
@@ -17,6 +17,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "count", path: "/count", title: "Count", inNav: true },
   { id: "meru", path: "/meru", title: "Meru triangle", inNav: false },
   { id: "compose", path: "/compose", title: "Compose", inNav: true },
+  { id: "history", path: "/history", title: "History", inNav: true },
   { id: "evidence", path: "/evidence", title: "Evidence", inNav: true },
   {
     id: "glyphs",

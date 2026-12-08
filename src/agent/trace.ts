@@ -1,6 +1,6 @@
 // Recorded agent runs (HANDOFF §7.6), replayed by the mock provider. Files live in public/traces/.
 import type { FeedbackLevel } from "../prosody";
-import type { EndReason, Mode, Phase } from "./loop";
+import type { EndReason, LoopState, Mode, Phase } from "./loop";
 import type { ErrorKind, Message } from "./providers/types";
 
 export interface TraceTurn {
@@ -47,6 +47,46 @@ export interface TraceIndexEntry {
   model: string;
   label?: string;
   synthetic: boolean;
+}
+
+/** A real run as a trace, ready to replay with the mock provider. */
+export function buildTrace(run: {
+  id: string;
+  recordedAt: Date;
+  provider: string;
+  model: string;
+  label: string;
+  state: LoopState;
+  turns: TraceTurn[];
+}): Trace {
+  const { state } = run;
+  const config = state.config;
+  if (!config) throw new Error("buildTrace: the run never started.");
+  const date = run.recordedAt.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return {
+    id: run.id,
+    recordedAt: run.recordedAt.toISOString(),
+    provider: run.provider,
+    model: run.model,
+    label: run.label,
+    metre: config.metre.id,
+    mode: config.mode,
+    level: config.level,
+    maxRounds: config.maxRounds,
+    topic: config.topic,
+    synthetic: false,
+    note: `Recorded live on ${date} with ${run.label}. The verse is model output: Meru checks its metre only, not its Sanskrit.`,
+    outcome: {
+      phase: state.phase,
+      endReason: state.endReason,
+      fitSyllables: state.rounds.map((r) => r.fitSyllables),
+    },
+    turns: run.turns,
+  };
 }
 
 const base = () =>

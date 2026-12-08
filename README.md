@@ -20,6 +20,8 @@ Watch on YouTube: https://youtu.be/Lq33pKuX-As (100 s, real recordings of the ap
   work offline; live models go through the Worker proxy.
 - **Count:** prastāra, uddiṣṭa and naṣṭa, step by step.
 - **Meru:** the triangle that counts patterns, and the beat count (mātrā-meru).
+- **History:** every live run is saved in your browser when it ends, grouped by day like a chat list. Open one to see
+  it again, search, download or import runs. Nothing is uploaded.
 - **Evidence:** every historical claim, with its source and status.
 
 Meru checks metre only. Grammar and meaning are not verified, and AI translations are not checked by a Sanskritist.

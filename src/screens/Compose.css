@@ -104,6 +104,13 @@
   vertical-align: 0.1em;
 }
 
+.compose-opened {
+  max-width: var(--measure);
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--haritala);
+  color: var(--patra-muted);
+}
+
 .compose-error {
   color: var(--patra);
   max-width: var(--measure);
